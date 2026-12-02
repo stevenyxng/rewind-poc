@@ -12,6 +12,7 @@
 		000000000000000300000003 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000310000003 /* FirebaseStorage */; };
 		000000000000000300000004 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000310000004 /* FirebaseAnalytics */; };
 		000000000000000300000005 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000310000005 /* FirebaseRemoteConfig */; };
+		09D4258230C0446B0099B877 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 09D4258130C0446B0099B877 /* GoogleMobileAds */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -46,6 +47,7 @@
 		000000000000000130000000 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				09D4258230C0446B0099B877 /* GoogleMobileAds in Frameworks */,
 				000000000000000300000001 /* FirebaseCore in Frameworks */,
 				000000000000000300000002 /* FirebaseAuth in Frameworks */,
 				000000000000000300000003 /* FirebaseStorage in Frameworks */,
@@ -66,6 +68,7 @@
 			children = (
 				000000000000000000000010 /* rewind poc */,
 				000000000000000000000011 /* rewind pocTests */,
+				09D4258030C0446B0099B877 /* Frameworks */,
 				000000000000000000000020 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -77,6 +80,13 @@
 				000000000000000000000220 /* rewind pocTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		09D4258030C0446B0099B877 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -102,6 +112,7 @@
 				000000000000000310000003 /* FirebaseStorage */,
 				000000000000000310000004 /* FirebaseAnalytics */,
 				000000000000000310000005 /* FirebaseRemoteConfig */,
+				09D4258130C0446B0099B877 /* GoogleMobileAds */,
 			);
 			productName = MyApp;
 			productReference = 000000000000000000000120 /* rewind poc.app */;
@@ -158,6 +169,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				000000000000000320000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				09D4257F30C0441D0099B877 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
 			);
 			preferredProjectObjectVersion = 90;
 			productRefGroup = 000000000000000000000020 /* Products */;
@@ -342,9 +354,10 @@
 		000000000000000111000000 /* Debug configuration for PBXNativeTarget "rewind poc" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 6WRK27VVTV;
+				DEVELOPMENT_TEAM = 6X4CQCK827;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
@@ -356,11 +369,10 @@
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				INFOPLIST_KEY_UILaunchScreen_BackgroundColor = LaunchBackground;
 				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				INFOPLIST_KEY_UILaunchScreen_BackgroundColor = LaunchBackground;
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -369,7 +381,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.stevenyxng.rewindpoc.steven;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kevin.rewindpoc;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
@@ -387,9 +399,10 @@
 		000000000000000112000000 /* Release configuration for PBXNativeTarget "rewind poc" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 6WRK27VVTV;
+				DEVELOPMENT_TEAM = 6X4CQCK827;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
@@ -401,11 +414,10 @@
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				INFOPLIST_KEY_UILaunchScreen_BackgroundColor = LaunchBackground;
 				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				INFOPLIST_KEY_UILaunchScreen_BackgroundColor = LaunchBackground;
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -414,7 +426,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.stevenyxng.rewindpoc.steven;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kevin.rewindpoc;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
@@ -435,10 +447,11 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6X4CQCK827;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.stevenyxng.rewindpocTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kevin.rewindpoc;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -458,10 +471,11 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6X4CQCK827;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.stevenyxng.rewindpocTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kevin.rewindpoc;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -513,6 +527,14 @@
 				minimumVersion = 13.0.0;
 			};
 		};
+		09D4257F30C0441D0099B877 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.13.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -540,6 +562,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 000000000000000320000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseRemoteConfig;
+		};
+		09D4258130C0446B0099B877 /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 09D4257F30C0441D0099B877 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
