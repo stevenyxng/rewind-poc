@@ -25,6 +25,7 @@ struct ContentView: View {
                 ClickWheelView { model.handle($0) }
                     .frame(width: wheelSize, height: wheelSize)
                     .tutorialAnchor(.wheel)
+                    .splashReveal(offset: 70, duration: 0.6, curve: (0.2, 0.8, 0.2, 1), delay: 0.12)
                 Spacer(minLength: 0)
             }
             .frame(width: geo.size.width, height: geo.size.height)

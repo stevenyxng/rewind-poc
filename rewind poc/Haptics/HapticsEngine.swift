@@ -31,8 +31,8 @@ nonisolated enum HapticParameter: String, CaseIterable, Identifiable, Sendable {
     var spec: Spec {
         switch self {
         //                           label                     group      default  range
-        case .detentIntensity:   Spec(label: "Click intensity", group: "Detent click", defaultValue: 0.85, range: 0...1)
-        case .detentSharpness:   Spec(label: "Click sharpness", group: "Detent click", defaultValue: 0.90, range: 0...1)
+        case .detentIntensity:   Spec(label: "Click intensity", group: "Detent click", defaultValue: 0.65, range: 0...1)
+        case .detentSharpness:   Spec(label: "Click sharpness", group: "Detent click", defaultValue: 1.00, range: 0...1)
 
         case .bumpIntensity:     Spec(label: "Bump intensity",  group: "Bump", defaultValue: 0.90, range: 0...1)
         case .bumpSharpness:     Spec(label: "Bump sharpness",  group: "Bump", defaultValue: 0.30, range: 0...1)

@@ -20,6 +20,8 @@ struct MenuListView: View {
                     ForEach(visible, id: \.element.id) { index, item in
                         row(item, selected: index == frame.selected)
                             .frame(height: rowHeight)
+                            .splashReveal(offset: -8, duration: 0.4, curve: (0.2, 0.7, 0.2, 1),
+                                          delay: 0.2 + 0.06 * Double(index - frame.top))
                     }
                 }
                 .frame(maxHeight: .infinity, alignment: .top)
