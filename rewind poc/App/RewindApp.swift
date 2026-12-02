@@ -4,14 +4,22 @@ import SwiftUI
 struct RewindApp: App {
     @State private var model = AppModel.live()
     @Environment(\.scenePhase) private var scenePhase
+    @State private var showSplash = true
 
     var body: some Scene {
         WindowGroup {
-            Group {
-                if model.variantReady {
-                    ContentView(model: model)
-                } else {
-                    Theme.background.ignoresSafeArea()
+            ZStack {
+                Group {
+                    if model.variantReady {
+                        ContentView(model: model)
+                    } else {
+                        Theme.background.ignoresSafeArea()
+                    }
+                }
+                if showSplash {
+                    SplashView { withAnimation(.easeOut(duration: 0.3)) { showSplash = false } }
+                        .transition(.opacity)
+                        .zIndex(1)
                 }
             }
             .preferredColorScheme(model.settings.appearance.colorScheme)
