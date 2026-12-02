@@ -3,6 +3,7 @@ import SwiftUI
 /// Settings > Haptics Lab: live sliders for every `HapticParameter`, saved as you drag.
 /// The wheel stays live: spin it to feel the detent clicks on a 24-step test strip.
 struct HapticsLabView: View {
+    @Environment(\.theme) private var theme
     let model: AppModel
 
     private var haptics: HapticsEngine { model.haptics }
@@ -27,7 +28,7 @@ struct HapticsLabView: View {
                         Text(group.uppercased())
                             .font(.system(size: 11, weight: .semibold))
                             .tracking(1)
-                            .foregroundStyle(Theme.secondary)
+                            .foregroundStyle(theme.secondary)
                         ForEach(params) { slider(for: $0) }
                     }
                 }
@@ -36,11 +37,11 @@ struct HapticsLabView: View {
                         .disabled(haptics.tuning.isDefault)
                     Spacer()
                     Text(haptics.supportsCoreHaptics ? "Core Haptics" : "No Core Haptics (fallback)")
-                        .font(Theme.monoFont)
-                        .foregroundStyle(Theme.secondary)
+                        .font(theme.monoFont)
+                        .foregroundStyle(theme.secondary)
                 }
                 .font(.system(size: 15, weight: .medium))
-                .tint(Theme.accent)
+                .tint(theme.accent)
             }
             .padding(14)
         }
@@ -51,11 +52,11 @@ struct HapticsLabView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Spin the wheel to feel detents")
                 .font(.system(size: 13))
-                .foregroundStyle(Theme.secondary)
+                .foregroundStyle(theme.secondary)
             HStack(spacing: 3) {
                 ForEach(0..<AppModel.labDetentCount, id: \.self) { i in
                     RoundedRectangle(cornerRadius: 1.5)
-                        .fill(i == model.labDetent ? Theme.primary : Theme.track)
+                        .fill(i == model.labDetent ? theme.primary : theme.track)
                         .frame(height: 14)
                 }
             }
@@ -78,9 +79,9 @@ struct HapticsLabView: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(Theme.primary)
+                .foregroundStyle(theme.primary)
                 .frame(maxWidth: .infinity, minHeight: 30)
-                .background(RoundedRectangle(cornerRadius: 6).fill(Theme.track))
+                .background(RoundedRectangle(cornerRadius: 6).fill(theme.track))
         }
         .buttonStyle(.plain)
     }
@@ -92,14 +93,14 @@ struct HapticsLabView: View {
             HStack {
                 Text(p.spec.label)
                     .font(.system(size: 14))
-                    .foregroundStyle(Theme.primary)
+                    .foregroundStyle(theme.primary)
                 Spacer()
                 Text(String(format: "%.2f", haptics.tuning[p]))
-                    .font(Theme.monoFont)
-                    .foregroundStyle(changed ? Theme.accent : Theme.secondary)
+                    .font(theme.monoFont)
+                    .foregroundStyle(changed ? theme.accent : theme.secondary)
             }
             Slider(value: binding, in: p.spec.range)
-                .tint(Theme.accent)
+                .tint(theme.accent)
         }
     }
 }

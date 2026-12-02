@@ -21,6 +21,26 @@ nonisolated enum Appearance: String, CaseIterable, Codable, Sendable {
     }
 }
 
+/// Visual theme: the flat default plus device-style looks.
+nonisolated enum ThemeID: String, CaseIterable, Codable, Sendable {
+    case minimal, pearl, graphite, lcd, arcade
+
+    var label: String {
+        switch self {
+        case .minimal: "Minimal"
+        case .pearl: "Pearl"
+        case .graphite: "Graphite"
+        case .lcd: "Backlight"
+        case .arcade: "Arcade"
+        }
+    }
+
+    var next: ThemeID {
+        let all = Self.allCases
+        return all[(all.firstIndex(of: self)! + 1) % all.count]
+    }
+}
+
 /// User settings, persisted in UserDefaults.
 @Observable
 final class AppSettings {
@@ -29,6 +49,7 @@ final class AppSettings {
     var shuffle: Bool { didSet { defaults.set(shuffle, forKey: "shuffle") } }
     var repeatMode: RepeatMode { didSet { defaults.set(repeatMode.rawValue, forKey: "repeatMode") } }
     var appearance: Appearance { didSet { defaults.set(appearance.rawValue, forKey: "appearance") } }
+    var theme: ThemeID { didSet { defaults.set(theme.rawValue, forKey: "theme") } }
     /// First-launch tutorial has been finished or skipped.
     var tutorialSeen: Bool { didSet { defaults.set(tutorialSeen, forKey: "tutorialSeen") } }
 
@@ -41,6 +62,7 @@ final class AppSettings {
         shuffle = defaults.object(forKey: "shuffle") as? Bool ?? false
         repeatMode = RepeatMode(rawValue: defaults.string(forKey: "repeatMode") ?? "") ?? .off
         appearance = Appearance(rawValue: defaults.string(forKey: "appearance") ?? "") ?? .system
+        theme = ThemeID(rawValue: defaults.string(forKey: "theme") ?? "") ?? .minimal
         tutorialSeen = defaults.bool(forKey: "tutorialSeen")
     }
 }

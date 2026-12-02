@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Fixed-height rows, a rounded selection highlight, scroll indicator on the right.
 struct MenuListView: View {
+    @Environment(\.theme) private var theme
     let navigator: MenuNavigator
     let playingID: Track.ID?
 
@@ -41,35 +42,36 @@ struct MenuListView: View {
     private func row(_ item: MenuItem, selected: Bool) -> some View {
         HStack(spacing: 8) {
             Text(item.title)
-                .font(Theme.rowFont)
+                .font(theme.rowFont)
                 .lineLimit(1)
             if item.id == playingID {
                 Image(systemName: "speaker.wave.2.fill")
                     .font(.system(size: 11))
-                    .foregroundStyle(selected ? Theme.selectionText : Theme.accent)
+                    .foregroundStyle(selected ? theme.selectionText : theme.accent)
             }
             Spacer(minLength: 4)
             if let detail = item.detail {
                 Text(detail)
                     .font(.system(size: 15))
-                    .foregroundStyle(selected ? Theme.selectionText.opacity(0.75) : Theme.secondary)
+                    .foregroundStyle(selected ? theme.selectionText.opacity(0.75) : theme.secondary)
                     .lineLimit(1)
             }
             if item.showsChevron {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(selected ? Theme.selectionText : Theme.secondary)
+                    .foregroundStyle(selected ? theme.selectionText : theme.secondary)
             }
         }
         .padding(.horizontal, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .foregroundStyle(selected ? Theme.selectionText : Theme.primary)
-        .background(selected ? Theme.selectionFill : .clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .foregroundStyle(selected ? theme.selectionText : theme.primary)
+        .background(selected ? theme.selectionFill : .clear, in: RoundedRectangle(cornerRadius: theme.selectionCorner, style: .continuous))
         .padding(.vertical, 1)
     }
 }
 
 private struct ScrollIndicator: View {
+    @Environment(\.theme) private var theme
     let top: Int
     let visible: Int
     let count: Int
@@ -81,8 +83,8 @@ private struct ScrollIndicator: View {
             let maxTop = max(count - visible, 1)
             let offset = (h - thumb) * CGFloat(top) / CGFloat(maxTop)
             ZStack(alignment: .top) {
-                Capsule().fill(Theme.track)
-                Capsule().fill(Theme.secondary)
+                Capsule().fill(theme.track)
+                Capsule().fill(theme.secondary)
                     .frame(height: thumb)
                     .offset(y: offset)
             }

@@ -15,7 +15,7 @@ struct RewindApp: App {
                         ContentView(model: model)
                             .environment(\.splashRevealed, splashRevealed)
                     } else {
-                        Theme.background.ignoresSafeArea()
+                        Theme.of(model.settings.theme).splashBackground.ignoresSafeArea()
                     }
                 }
                 if showSplash {
@@ -29,7 +29,8 @@ struct RewindApp: App {
                         .zIndex(1)
                 }
             }
-            .preferredColorScheme(model.settings.appearance.colorScheme)
+            .environment(\.theme, Theme.of(model.settings.theme))
+            .preferredColorScheme(Theme.of(model.settings.theme).colorScheme ?? model.settings.appearance.colorScheme)
             .task { await model.start() }
         }
         .onChange(of: scenePhase) { _, phase in
