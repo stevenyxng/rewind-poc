@@ -1,4 +1,5 @@
 import AVFoundation
+import OSLog
 import MediaPlayer
 import MusicKit
 import UIKit
@@ -8,6 +9,8 @@ import UIKit
 /// through MusicKit's `ApplicationMusicPlayer` (in-app, not the Music app's player).
 @Observable
 final class PlaybackEngine {
+    nonisolated private static let logger = Logger(subsystem: "com.stevenyxng.rewindpoc", category: "AudioDiagnostics")
+
     private(set) var queue = PlaybackQueue()
     /// Play intent (what the user asked for), which is what the UI shows.
     private(set) var isPlaying = false
@@ -20,6 +23,8 @@ final class PlaybackEngine {
     var hasTrack: Bool { queue.current != nil }
 
     /// Turns a track into a URL AVPlayer can open (local file, cache, or stream).
+    @ObservationIgnored var onTrackEnded: (() -> Void)?
+
     @ObservationIgnored var urlResolver: ((Track) async throws -> URL)?
     /// Supplies MusicKit `Song`s for Apple Music tracks.
     @ObservationIgnored var appleMusic: AppleMusicService?
@@ -71,6 +76,7 @@ final class PlaybackEngine {
     }
 
     func play() {
+        Self.logger.notice("Local play requested: hasTrack=\(self.hasTrack), playing=\(self.isPlaying)")
         guard hasTrack else { return }
         if queue.current?.isAppleMusic == true {
             // Not loaded yet, or the player ran off the end of its queue.
@@ -90,7 +96,14 @@ final class PlaybackEngine {
             load(track, autoplay: true)
             return
         }
-        try? AVAudioSession.sharedInstance().setActive(true)
+        configureSession(exclusive: true)
+        Self.logger.notice("Local player activating audio session")
+        do {
+            try AVAudioSession.sharedInstance().setActive(true)
+            Self.logger.notice("Local audio session activated")
+        } catch {
+            Self.logger.error("Local audio activation failed: code=\((error as NSError).code)")
+        }
         player.play()
         isPlaying = true
         errorMessage = nil
@@ -100,6 +113,7 @@ final class PlaybackEngine {
     func pause() {
         if appleMusicActive { musicPlayer.pause() } else { player.pause() }
         isPlaying = false
+        configureSession()
         updateNowPlayingInfo()
     }
 
@@ -190,10 +204,13 @@ final class PlaybackEngine {
     /// Stops and clears the queue (e.g. the playing track was deleted).
     func stop() {
         stopAppleMusic()
+        loadToken += 1
+        endFastSeek()
         player.pause()
         player.replaceCurrentItem(with: nil)
         queue = PlaybackQueue()
         isPlaying = false
+        configureSession()
         currentTime = 0
         duration = 0
         artwork = nil
@@ -236,6 +253,7 @@ final class PlaybackEngine {
             } catch {
                 guard token == self.loadToken else { return }
                 self.isPlaying = false
+                self.configureSession()
                 self.errorMessage = "Can't play “\(track.title)”"
                 self.updateNowPlayingInfo()
             }
@@ -250,6 +268,11 @@ final class PlaybackEngine {
     }
 
     private func itemDidEnd() {
+        if let onTrackEnded {
+            pause()
+            onTrackEnded()
+            return
+        }
         let before = queue.current?.id
         guard let next = queue.advance(userInitiated: false) else {
             // End of queue with repeat off: stop at the top of the last track.
@@ -439,8 +462,15 @@ final class PlaybackEngine {
         })
     }
 
-    private func configureSession() {
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
+    // Wheel sounds mix with other apps unless Rewind is playing its own music.
+    private func configureSession(exclusive: Bool = false) {
+        do {
+            let options: AVAudioSession.CategoryOptions = exclusive ? [] : [.mixWithOthers]
+            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: options)
+            Self.logger.notice("Configured playback audio session: exclusive=\(exclusive)")
+        } catch {
+            Self.logger.error("Audio category configuration failed: code=\((error as NSError).code)")
+        }
     }
 
     private func observeSession() {
@@ -455,10 +485,13 @@ final class PlaybackEngine {
             MainActor.assumeIsolated {
                 // ApplicationMusicPlayer handles its own interruptions; the poll mirrors them.
                 guard let self, let type, !self.appleMusicActive else { return }
+                guard let self, let type else { return }
+                Self.logger.notice("Audio interruption: type=\(type.rawValue), options=\(options.rawValue), localPlaying=\(self.isPlaying), hasTrack=\(self.hasTrack)")
                 switch type {
                 case .began:
                     // The system already paused the player; reflect it.
                     self.isPlaying = false
+                    self.configureSession()
                     self.updateNowPlayingInfo()
                 case .ended:
                     if options.contains(.shouldResume) { self.play() }
@@ -472,6 +505,7 @@ final class PlaybackEngine {
             let reason = (note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt)
                 .flatMap(AVAudioSession.RouteChangeReason.init(rawValue:))
             MainActor.assumeIsolated {
+                Self.logger.notice("Audio route changed: reason=\(reason?.rawValue ?? 0)")
                 // Headphones unplugged: pause, like every music player.
                 if reason == .oldDeviceUnavailable { self?.pause() }
             }
@@ -479,8 +513,9 @@ final class PlaybackEngine {
         observers.append(center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification,
                                             object: session, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
-                self?.configureSession()
-                self?.updateNowPlayingInfo()
+                guard let self else { return }
+                self.configureSession(exclusive: self.isPlaying)
+                self.updateNowPlayingInfo()
             }
         })
     }
