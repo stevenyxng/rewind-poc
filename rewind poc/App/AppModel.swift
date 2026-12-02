@@ -71,7 +71,6 @@ final class AppModel {
             presentDefaultPlayback()
         }
         player.appleMusic = appleMusic
-        tutorial.onFinish = { [unowned self] in settings.tutorialSeen = true }
     }
 
     /// Production wiring. Firebase is only touched if GoogleService-Info.plist is bundled.
@@ -120,7 +119,7 @@ final class AppModel {
     }
 
     var hasNowPlaying: Bool {
-        player.hasTrack || (spotifyManager.isConnected && spotifyManager.trackURI != nil)
+        player.hasTrack || (usesSpotifyPlayback && spotifyManager.trackURI != nil)
     }
 
     func presentDefaultPlayback() {
@@ -140,7 +139,6 @@ final class AppModel {
                     appleMusicStatus: appleMusic.status,
                     appleMusicSearch: appleMusic.results,
                     appleMusicCollections: appleMusic.collections,
-                    hasNowPlaying: player.hasTrack,
                     spotify: spotifyManager.library.snapshot,
                     spotifyState: spotifyManager.library.state,
                     spotifyLinked: spotifyManager.isLinked,
@@ -175,7 +173,7 @@ final class AppModel {
             press(button)
         case .holdBegan(let button):
             buttonClick(button)
-            if spotifyManager.isConnected {
+            if usesSpotifyPlayback {
                 spotifyManager.beginFastSeek(forward: button == .next)
             } else {
                 player.beginFastSeek(forward: button == .next)
@@ -212,7 +210,7 @@ final class AppModel {
     }
 
     private func scrubTick(_ direction: TickDirection, rate: Double) {
-        guard !spotifyManager.isConnected else { return }
+        guard !usesSpotifyPlayback else { return }
         scheduleScrubSettle()
         guard player.hasTrack, player.duration > 0 else { return }
         let from = scrubPosition ?? player.currentTime
@@ -251,11 +249,11 @@ final class AppModel {
         case .center:
             centerPressed()
         case .playPause:
-            if spotifyManager.isConnected { spotifyManager.perform(.togglePlayPause) }
+            if usesSpotifyPlayback { spotifyManager.perform(.togglePlayPause) }
             else { player.togglePlayPause() }
         case .next:
             if listeningQueue != nil { advanceListeningQueue(manual: true); return }
-            if spotifyManager.isConnected { spotifyManager.perform(.next) }
+            if usesSpotifyPlayback { spotifyManager.perform(.next) }
             else { player.nextTrack() }
         case .previous:
             if listeningQueue != nil {
@@ -269,7 +267,7 @@ final class AppModel {
                 }
                 return
             }
-            if spotifyManager.isConnected { spotifyManager.perform(.previous) }
+            if usesSpotifyPlayback { spotifyManager.perform(.previous) }
             else { player.previousTrack() }
         }
     }
@@ -277,7 +275,8 @@ final class AppModel {
     private func centerPressed() {
         switch navigator.screen {
         case .nowPlaying:
-            player.togglePlayPause()
+            if usesSpotifyPlayback { spotifyManager.perform(.togglePlayPause) }
+            else { player.togglePlayPause() }
         case .hapticsLab:
             break
         default:
@@ -309,15 +308,6 @@ final class AppModel {
         case .play:
             selectListeningList(action)
         case .shuffleAll:
-            let all = menuContext.allTracks
-            guard !all.isEmpty else {
-                haptics.bump()
-                usage.record(.bump)
-                show("No songs yet. Import some in Settings.")
-                return
-            }
-            player.play(all, startAt: Int.random(in: all.indices), shuffled: true, repeatMode: settings.repeatMode)
-            openNowPlaying()
             guard !isPreparingShuffle else { return }
             selectionTask?.cancel()
             selectionTask = Task { await shuffleFromAllSources() }
@@ -394,7 +384,7 @@ final class AppModel {
             haptics.isEnabled = settings.haptics
         case .shuffle:
             if listeningQueue != nil { settings.shuffle.toggle(); return }
-            if spotifyManager.isConnected {
+            if usesSpotifyPlayback {
                 spotifyManager.perform(.shuffle)
             } else {
                 settings.shuffle.toggle()
@@ -402,7 +392,7 @@ final class AppModel {
             }
         case .repeatMode:
             if listeningQueue != nil { settings.repeatMode = settings.repeatMode.next; return }
-            if spotifyManager.isConnected {
+            if usesSpotifyPlayback {
                 spotifyManager.perform(.repeatMode)
             } else {
                 settings.repeatMode = settings.repeatMode.next
@@ -454,6 +444,39 @@ final class AppModel {
         case .failure(let error):
             show("Import failed: \(error.localizedDescription)")
         }
+    }
+
+    private func shuffleFromAllSources() async {
+        isPreparingShuffle = true
+        defer { isPreparingShuffle = false }
+        var spotifySongs: [SpotifyLibrarySong] = []
+        do {
+            let result = try await spotifyManager.library.songsForShuffle()
+            spotifySongs = result.songs
+            if result.skippedPlaylists > 0 { show("Some Spotify playlists couldn't be loaded.") }
+        } catch is CancellationError {
+            return
+        } catch {
+            show("Couldn't load Spotify songs for shuffle.")
+        }
+        guard !Task.isCancelled else { return }
+        let songs = ShufflePool.songs(local: menuContext.allTracks, spotify: spotifySongs)
+        guard !songs.isEmpty else {
+            haptics.bump()
+            usage.record(.bump)
+            show("No songs available to shuffle.")
+            return
+        }
+        settings.shuffle = true
+        listeningQueue = ListeningQueue(songs: songs, index: Int.random(in: songs.indices))
+        await playListeningTrack()
+        if !Task.isCancelled { openNowPlaying() }
+    }
+
+    var usesSpotifyPlayback: Bool {
+        if case .local = listeningQueue?.current { return false }
+        if case .spotify = listeningQueue?.current { return true }
+        return !player.hasTrack && spotifyManager.isConnected
     }
 
     private func clearListeningQueue() {

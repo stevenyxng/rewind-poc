@@ -411,7 +411,13 @@ final class PlaybackEngine {
         // Only react to status *changes*, so our own play/pause isn't undone before it lands.
         let status = musicPlayer.state.playbackStatus
         if status != lastMusicStatus {
+            let ended = status == .stopped && lastMusicStatus == .playing
+                && duration > 0 && currentTime >= duration - 1
             lastMusicStatus = status
+            if ended, let onTrackEnded {
+                onTrackEnded()
+                return
+            }
             switch status {
             case .playing: isPlaying = true
             case .paused, .stopped, .interrupted: isPlaying = false
@@ -485,7 +491,6 @@ final class PlaybackEngine {
             MainActor.assumeIsolated {
                 // ApplicationMusicPlayer handles its own interruptions; the poll mirrors them.
                 guard let self, let type, !self.appleMusicActive else { return }
-                guard let self, let type else { return }
                 Self.logger.notice("Audio interruption: type=\(type.rawValue), options=\(options.rawValue), localPlaying=\(self.isPlaying), hasTrack=\(self.hasTrack)")
                 switch type {
                 case .began:

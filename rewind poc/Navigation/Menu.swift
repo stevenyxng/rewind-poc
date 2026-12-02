@@ -305,44 +305,9 @@ nonisolated enum MenuBuilder {
         case .noSubscription:
             return [placeholder("No Apple Music subscription"),
                     MenuItem(id: "retry", title: "Check Again", action: .connectAppleMusic)]
-    /// Resolve playable rows in their displayed order, including duplicate playlist entries.
-    static func playbackRows(for screen: Screen, context: MenuContext) -> [(row: Int, song: ShuffleSong)] {
-        let spotify = context.spotify.songs + context.spotifyPlaylistContents.values.flatMap(\.songs)
-        return items(for: screen, context: context).enumerated().compactMap { row, item in
-            switch item.action {
-            case .play(let tracks, let index):
-                guard tracks.indices.contains(index) else { return nil }
-                return (row, .local(tracks[index]))
-            case .playSpotify(let uri):
-                guard let song = spotify.first(where: { $0.uri == uri && $0.canPlay }) else { return nil }
-                return (row, .spotify(song))
-            default: return nil
-            }
-        }
-    }
-
-    private static func spotifySongRows(_ songs: [SpotifyLibrarySong]) -> [MenuItem] {
-        songs.map {
-            MenuItem(id: $0.uri, title: $0.name, detail: $0.canPlay ? "Spotify" : "Unavailable",
-                     action: $0.canPlay ? .playSpotify($0.uri) : .none)
-        }
-    }
-
-    private static func spotifyFooter(_ state: SpotifyLibraryState, hasRows: Bool, empty: String) -> [MenuItem] {
-        switch state {
-        case .disconnected:
-            return hasRows ? [] : [
-                placeholder(empty),
-                MenuItem(id: "spotifyConnect", title: "Connect to Spotify", action: .connectSpotify)
-            ]
-        case .loading:
-            return [placeholder("Loading Spotify…")]
         case .failed(let message):
             return [placeholder("Couldn't connect: \(message)"),
                     MenuItem(id: "retry", title: "Try Again", action: .connectAppleMusic)]
-            return [placeholder(message),
-                    MenuItem(id: "spotifyRetry", title: "Retry Spotify Library", action: .refreshSpotify),
-                    MenuItem(id: "spotifyConnect", title: "Connect to Spotify", action: .connectSpotify)]
         case .ready:
             let s = c.appleMusicSearch
             var items = [MenuItem(id: "search", title: "Search…", detail: s.term.isEmpty ? nil : s.term,
@@ -388,6 +353,44 @@ nonisolated enum MenuBuilder {
         guard seconds.isFinite, seconds > 0 else { return nil }
         let s = Int(seconds.rounded())
         return String(format: "%d:%02d", s / 60, s % 60)
+    }
+
+    /// Resolve playable rows in their displayed order, including duplicate playlist entries.
+    static func playbackRows(for screen: Screen, context: MenuContext) -> [(row: Int, song: ShuffleSong)] {
+        let spotify = context.spotify.songs + context.spotify.albums.flatMap(\.songs)
+            + context.spotifyPlaylistContents.values.flatMap(\.songs)
+        return items(for: screen, context: context).enumerated().compactMap { row, item in
+            switch item.action {
+            case .play(let tracks, let index):
+                guard tracks.indices.contains(index) else { return nil }
+                return (row, .local(tracks[index]))
+            case .playSpotify(let uri):
+                guard let song = spotify.first(where: { $0.uri == uri && $0.canPlay }) else { return nil }
+                return (row, .spotify(song))
+            default: return nil
+            }
+        }
+    }
+
+    private static func spotifySongRows(_ songs: [SpotifyLibrarySong]) -> [MenuItem] {
+        songs.map {
+            MenuItem(id: $0.uri, title: $0.name, detail: $0.canPlay ? "Spotify" : "Unavailable",
+                     action: $0.canPlay ? .playSpotify($0.uri) : .none)
+        }
+    }
+
+    private static func spotifyFooter(_ state: SpotifyLibraryState, hasRows: Bool, empty: String) -> [MenuItem] {
+        switch state {
+        case .disconnected:
+            return hasRows ? [] : [placeholder(empty),
+                MenuItem(id: "spotifyConnect", title: "Connect to Spotify", action: .connectSpotify)]
+        case .loading:
+            return [placeholder("Loading Spotify…")]
+        case .failed(let message):
+            return [placeholder(message),
+                    MenuItem(id: "spotifyRetry", title: "Retry Spotify Library", action: .refreshSpotify),
+                    MenuItem(id: "spotifyConnect", title: "Connect to Spotify", action: .connectSpotify)]
+        case .ready:
             return (hasRows ? [] : [placeholder(empty)])
                 + [MenuItem(id: "spotifyRefresh", title: "Refresh Spotify Library", action: .refreshSpotify)]
         }

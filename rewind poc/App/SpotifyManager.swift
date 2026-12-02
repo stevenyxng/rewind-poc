@@ -258,13 +258,17 @@ final class SpotifyManager: NSObject, @preconcurrency SPTAppRemoteDelegate, @pre
     func playListTrack(uri: String, alreadyPlaying: Bool = false) async -> Bool {
         endManagedPlayback()
         if !isConnected || !appRemote.isConnected {
-            guard await connect() else { return false }
+            guard await connect(playURI: uri) else { return false }
             let deadline = ProcessInfo.processInfo.systemUptime + 30
             while !isConnected && ProcessInfo.processInfo.systemUptime < deadline {
                 do { try await Task.sleep(for: .milliseconds(100)) } catch { return false }
             }
         }
-        guard !Task.isCancelled, isConnected else { return false }
+        guard !Task.isCancelled else { return false }
+        guard isConnected else {
+            report("Spotify did not return to Rewind. Check the Spotify redirect URI and try again.")
+            return false
+        }
         let started = alreadyPlaying ? true : await play(uri: uri)
         guard !Task.isCancelled else { return false }
         guard started else {
@@ -496,11 +500,9 @@ final class SpotifyManager: NSObject, @preconcurrency SPTAppRemoteDelegate, @pre
         return remote
     }()
 
-    // An empty URI lets Spotify resume the user's last track or choose a track.
-    private let playURI = ""
-
     /// Returns whether Spotify could open, not whether authorization succeeded.
-    func connect() async -> Bool {
+    /// An empty URI resumes existing playback; a selected track is passed when available.
+    func connect(playURI: String = "") async -> Bool {
         shouldReconnect = true
         errorMessage = nil
         Self.logger.notice("Starting Spotify authorization")

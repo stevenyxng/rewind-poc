@@ -4,34 +4,55 @@ import SwiftUI
 struct RewindApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var model = AppModel.live()
-    @Environment(\.scenePhase) private var scenePhase
+    @State private var returnedFromBackground = false
+    @State private var coldLaunchPending = true
+    @State private var isSceneActive = false
 
     var body: some Scene {
         WindowGroup {
             Group {
-                if model.variantReady {
+                if model.variantReady && !coldLaunchPending {
                     ContentView(model: model)
                 } else {
                     Theme.background.ignoresSafeArea()
-            ContentView(model: model)
-                .preferredColorScheme(model.settings.appearance.colorScheme)
-                .task { await model.start() }
-                .onOpenURL { url in
-                    model.spotifyManager.handleCallback(url)
                 }
             }
             .preferredColorScheme(model.settings.appearance.colorScheme)
-            .task { await model.start() }
+            .task {
+                #if os(iOS)
+                AppOpenAdManager.shared.startForColdLaunch(
+                    canPresent: { coldLaunchPending && isSceneActive },
+                    completion: { coldLaunchPending = false }
+                )
+                Task {
+                    try? await Task.sleep(for: .seconds(5))
+                    coldLaunchPending = false
+                }
+                #else
+                coldLaunchPending = false
+                #endif
+                await model.start()
+            }
+            .onOpenURL { model.spotifyManager.handleCallback($0) }
         }
-        .onChange(of: scenePhase) { _, phase in
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            isSceneActive = phase == .active
+            model.spotifyManager.setAppActive(isSceneActive)
             switch phase {
-            case .active: model.sceneBecameActive()
-            case .background: model.sceneEnteredBackground()
+            case .active:
+                #if os(iOS)
+                if returnedFromBackground {
+                    returnedFromBackground = false
+                    AppOpenAdManager.shared.showIfAvailable()
+                }
+                #endif
+                model.sceneBecameActive()
+                model.becameActive()
+            case .background:
+                returnedFromBackground = true
+                model.sceneEnteredBackground()
             default: break
             }
-        .onChange(of: scenePhase, initial: true) { _, phase in
-            model.spotifyManager.setAppActive(phase == .active)
-            if phase == .active { model.becameActive() }
         }
     }
 }

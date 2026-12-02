@@ -66,9 +66,11 @@ struct AppleMusicMenuTests {
         let tracks = [Self.song("1", "One"), Self.song("2", "Two"), Self.song("3", "Three")]
         var q = PlaybackQueue()
         q.load(tracks, startAt: 0, shuffled: false)
-        #expect(q.move(to: "apple:3"))
+        let moved = q.move(to: "apple:3")
+        #expect(moved)
         #expect(q.current?.title == "Three")
-        #expect(!q.move(to: "apple:404"))
+        let movedToMissing = q.move(to: "apple:404")
+        #expect(!movedToMissing)
         #expect(q.current?.title == "Three")
         #expect(q.ordered.map(\.title) == ["One", "Two", "Three"])
     }

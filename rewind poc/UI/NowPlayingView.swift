@@ -7,7 +7,7 @@ struct NowPlayingView: View {
 
     private var player: PlaybackEngine { model.player }
     private var spotify: SpotifyManager { model.spotifyManager }
-    private var usesSpotify: Bool { spotify.isConnected }
+    private var usesSpotify: Bool { model.usesSpotifyPlayback }
     private var title: String {
         usesSpotify ? (spotify.title.isEmpty ? "Waiting for Spotify…" : spotify.title)
             : (player.currentTrack?.title ?? "Not Playing")
