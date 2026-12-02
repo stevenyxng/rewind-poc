@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SplashView: View {
+    @Environment(\.theme) private var theme
     let onFinished: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -23,19 +24,20 @@ struct SplashView: View {
         }
         .font(.system(size: 36, weight: .semibold))
         .tracking(-1)
-        .foregroundStyle(Theme.primary)
+        .foregroundStyle(theme.splashText)
         .opacity(lettersVisible ? 1 : 0)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(theme.splashBackground.ignoresSafeArea())
         .task { await play() }
     }
 
     private var colon: some View {
         ZStack {
-            Circle().fill(Theme.accent)
+            Circle().fill(theme.splashDot)
                 .frame(width: dot, height: dot)
                 .scaleEffect(topDot ? 1 : 0)
                 .offset(y: -17)
-            Circle().fill(Theme.accent)
+            Circle().fill(theme.splashDot)
                 .frame(width: dot, height: dot)
                 .scaleEffect(bottomDot ? 1 : 0)
                 .offset(y: -dot / 2)

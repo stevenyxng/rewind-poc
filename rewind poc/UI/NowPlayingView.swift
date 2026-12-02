@@ -3,6 +3,7 @@ import SwiftUI
 /// Now Playing: large artwork, title and artist, then a progress bar that becomes a
 /// scrubber while the wheel is turning.
 struct NowPlayingView: View {
+    @Environment(\.theme) private var theme
     let model: AppModel
 
     private var player: PlaybackEngine { model.player }
@@ -17,10 +18,10 @@ struct NowPlayingView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(player.currentTrack?.title ?? "Not Playing")
                         .font(.system(size: 20, weight: .bold))
-                        .foregroundStyle(Theme.primary)
+                        .foregroundStyle(theme.primary)
                     Text(player.currentTrack?.artist ?? "")
                         .font(.system(size: 15))
-                        .foregroundStyle(Theme.secondary)
+                        .foregroundStyle(theme.secondary)
                 }
                 .lineLimit(1)
                 Spacer(minLength: 0)
@@ -33,14 +34,14 @@ struct NowPlayingView: View {
                     }
                 }
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(theme.accent)
             }
 
             VStack(alignment: .leading, spacing: 6) {
                 if let error = player.errorMessage {
                     Text(error)
                         .font(.system(size: 13))
-                        .foregroundStyle(Theme.secondary)
+                        .foregroundStyle(theme.secondary)
                 }
                 bottomBar
             }
@@ -60,6 +61,7 @@ struct NowPlayingView: View {
 
 /// Square cover art, sized to fit the space it's given and centered in it.
 private struct Artwork: View {
+    @Environment(\.theme) private var theme
     let image: UIImage?
 
     var body: some View {
@@ -71,9 +73,9 @@ private struct Artwork: View {
                 } else {
                     Image(systemName: "music.note")
                         .font(.system(size: 64, weight: .light))
-                        .foregroundStyle(Theme.secondary)
+                        .foregroundStyle(theme.secondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(Theme.track)
+                        .background(theme.track)
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -82,6 +84,7 @@ private struct Artwork: View {
 
 /// Progress bar, or a scrubber with a round playhead while scrubbing.
 private struct TimeBar: View {
+    @Environment(\.theme) private var theme
     let position: Double
     let duration: Double
     let scrubbing: Bool
@@ -92,11 +95,11 @@ private struct TimeBar: View {
             GeometryReader { geo in
                 let x = geo.size.width * fraction
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Theme.track).frame(height: 4)
-                    Capsule().fill(scrubbing ? Theme.secondary : Theme.accent).frame(width: x, height: 4)
+                    Capsule().fill(theme.track).frame(height: 4)
+                    Capsule().fill(scrubbing ? theme.secondary : theme.accent).frame(width: x, height: 4)
                     if scrubbing {
                         Circle()
-                            .fill(Theme.accent)
+                            .fill(theme.accent)
                             .frame(width: 12, height: 12)
                             .position(x: x, y: geo.size.height / 2)
                     }
@@ -108,13 +111,13 @@ private struct TimeBar: View {
                 Text(Self.format(position))
                 Spacer()
                 if scrubbing {
-                    Text("SCRUB").tracking(1).foregroundStyle(Theme.accent)
+                    Text("SCRUB").tracking(1).foregroundStyle(theme.accent)
                     Spacer()
                 }
                 Text("-" + Self.format(max(duration - position, 0)))
             }
-            .font(Theme.monoFont)
-            .foregroundStyle(Theme.secondary)
+            .font(theme.monoFont)
+            .foregroundStyle(theme.secondary)
         }
     }
 
