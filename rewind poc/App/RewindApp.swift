@@ -5,6 +5,7 @@ struct RewindApp: App {
     @State private var model = AppModel.live()
     @Environment(\.scenePhase) private var scenePhase
     @State private var showSplash = true
+    @State private var splashRevealed = false
 
     var body: some Scene {
         WindowGroup {
@@ -12,13 +13,19 @@ struct RewindApp: App {
                 Group {
                     if model.variantReady {
                         ContentView(model: model)
+                            .environment(\.splashRevealed, splashRevealed)
                     } else {
                         Theme.background.ignoresSafeArea()
                     }
                 }
                 if showSplash {
-                    SplashView { withAnimation(.easeOut(duration: 0.3)) { showSplash = false } }
-                        .transition(.opacity)
+                    SplashView {
+                        withAnimation(.timingCurve(0.4, 0, 0.2, 1, duration: 0.45)) {
+                            showSplash = false
+                            splashRevealed = true
+                        }
+                    }
+                        .transition(.splashLift)
                         .zIndex(1)
                 }
             }
