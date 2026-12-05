@@ -25,6 +25,8 @@ final class AppModel {
     /// The Apple Music search box (the wheel can't type).
     var showingAppleMusicSearch = false
     var appleMusicSearchText = ""
+    var showingSpotifySearch = false
+    var spotifySearchText = ""
 
     /// Haptics Lab: a strip of test detents to spin through.
     static let labDetentCount = 24
@@ -143,6 +145,10 @@ final class AppModel {
                     spotifyState: spotifyManager.library.state,
                     spotifyLinked: spotifyManager.isLinked,
                     spotifyPlaylistContents: spotifyManager.library.playlistContents,
+                    spotifySearch: spotifyManager.library.searchResults,
+                    spotifyArtistSongs: spotifyManager.library.artistSongs,
+                    spotifyArtistAlbums: spotifyManager.library.artistAlbums,
+                    spotifyAlbumSongs: spotifyManager.library.albumSongs,
                     hasNowPlaying: hasNowPlaying,
                     clickSound: settings.clickSound,
                     haptics: settings.haptics,
@@ -328,6 +334,23 @@ final class AppModel {
             Task { await spotifyManager.library.loadPlaylist(id: id) }
         case .refreshSpotify:
             Task { await spotifyManager.library.refresh() }
+        case .searchSpotify:
+            showingSpotifySearch = true
+        case .loadMoreSpotifySearch(let kind):
+            Task { await spotifyManager.library.loadMoreSearch(kind) }
+        case .openSpotifyArtistSongs(let id):
+            navigator.push(.spotifySearchArtistSongs(id))
+            Task { await spotifyManager.library.loadArtistSongs(id: id) }
+        case .openSpotifyArtistAlbums(let id):
+            navigator.push(.spotifySearchArtistAlbums(id))
+            Task { await spotifyManager.library.loadArtistAlbums(id: id) }
+        case .loadMoreSpotifyArtistAlbums(let id):
+            Task { await spotifyManager.library.loadArtistAlbums(id: id, more: true) }
+        case .openSpotifySearchAlbum(let id):
+            navigator.push(.spotifySearchAlbum(id))
+            Task { await spotifyManager.library.loadAlbumSongs(id: id) }
+        case .loadMoreSpotifyAlbumSongs(let id):
+            Task { await spotifyManager.library.loadAlbumSongs(id: id, more: true) }
         case .disconnectSpotify:
             selectionTask?.cancel()
             clearListeningQueue()
@@ -371,6 +394,13 @@ final class AppModel {
     func searchAppleMusic() {
         appleMusic.search(appleMusicSearchText)
         navigator.clampCurrent()
+    }
+
+    func searchSpotify() {
+        let term = spotifySearchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !term.isEmpty else { return }
+        if navigator.screen != .spotifySearch { navigator.push(.spotifySearch) }
+        Task { await spotifyManager.library.search(term) }
     }
 
     private func apply(_ toggle: SettingToggle) {

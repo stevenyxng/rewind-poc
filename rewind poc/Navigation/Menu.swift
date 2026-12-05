@@ -5,6 +5,9 @@ nonisolated enum Screen: Hashable, Sendable {
     case main
     case music, songs, artists, albums
     case spotify, spotifySongs, spotifyArtists, spotifyAlbums, spotifyPlaylists
+    case spotifySearch, spotifySearchSongs, spotifySearchArtists, spotifySearchAlbums
+    case spotifySearchArtist(String), spotifySearchArtistSongs(String), spotifySearchArtistAlbums(String)
+    case spotifySearchAlbum(String)
     case spotifyArtist(String)
     case spotifyPlaylist(String)
     case spotifyAlbum(String)
@@ -44,6 +47,13 @@ nonisolated enum MenuAction: Equatable, Sendable {
     case disconnectSpotify
     case refreshSpotify
     case refreshSpotifyPlaylist(String)
+    case searchSpotify
+    case loadMoreSpotifySearch(SpotifySearchKind)
+    case openSpotifyArtistSongs(String)
+    case openSpotifyArtistAlbums(String)
+    case loadMoreSpotifyArtistAlbums(String)
+    case openSpotifySearchAlbum(String)
+    case loadMoreSpotifyAlbumSongs(String)
     case playSpotify(String)
     case none
 }
@@ -60,7 +70,7 @@ nonisolated struct MenuItem: Identifiable, Equatable, Sendable {
 
     var showsChevron: Bool {
         switch action {
-        case .push, .openAppleMusicCollection: true
+        case .push, .openAppleMusicCollection, .openSpotifyArtistSongs, .openSpotifyArtistAlbums, .openSpotifySearchAlbum: true
         default: false
         }
     }
@@ -78,6 +88,10 @@ nonisolated struct MenuContext: Sendable {
     var spotifyState = SpotifyLibraryState.disconnected
     var spotifyLinked = false
     var spotifyPlaylistContents: [String: SpotifyPlaylistContents] = [:]
+    var spotifySearch = SpotifySearchResults()
+    var spotifyArtistSongs: [String: SpotifySearchContents] = [:]
+    var spotifyArtistAlbums: [String: SpotifySearchContents] = [:]
+    var spotifyAlbumSongs: [String: SpotifySearchContents] = [:]
     var hasNowPlaying = false
     var clickSound = true
     var haptics = true
@@ -125,6 +139,50 @@ nonisolated enum MenuBuilder {
 
         case .spotify:
             return spotifyRows(c)
+
+        case .spotifySearch:
+            let s = c.spotifySearch
+            var rows: [MenuItem] = []
+            if s.isLoading { rows.append(placeholder("Searching…")) }
+            else if let error = s.error { rows.append(placeholder(error)) }
+            else if !s.term.isEmpty && s.songs.isEmpty && s.artists.isEmpty && s.albums.isEmpty { rows.append(placeholder("No results")) }
+            if !s.songs.isEmpty { rows.append(MenuItem(id: "songs", title: "Songs", detail: "\(s.songTotal)", action: .push(.spotifySearchSongs))) }
+            if !s.artists.isEmpty { rows.append(MenuItem(id: "artists", title: "Artists", detail: "\(s.artistTotal)", action: .push(.spotifySearchArtists))) }
+            if !s.albums.isEmpty { rows.append(MenuItem(id: "albums", title: "Albums", detail: "\(s.albumTotal)", action: .push(.spotifySearchAlbums))) }
+            return rows.isEmpty ? [placeholder("Enter a Spotify search")] : rows
+
+        case .spotifySearchSongs:
+            return spotifySongRows(c.spotifySearch.songs) + moreRow(kind: .songs, count: c.spotifySearch.songs.count, total: c.spotifySearch.songTotal)
+
+        case .spotifySearchArtists:
+            return c.spotifySearch.artists.map { MenuItem(id: $0.uri, title: $0.name, action: .push(.spotifySearchArtist($0.id))) }
+                + moreRow(kind: .artists, count: c.spotifySearch.artists.count, total: c.spotifySearch.artistTotal)
+
+        case .spotifySearchAlbums:
+            return albumRows(c.spotifySearch.albums) + moreRow(kind: .albums, count: c.spotifySearch.albums.count, total: c.spotifySearch.albumTotal)
+
+        case .spotifySearchArtist(let id):
+            return [MenuItem(id: "songs", title: "Songs", action: .openSpotifyArtistSongs(id)),
+                    MenuItem(id: "albums", title: "Albums", action: .openSpotifyArtistAlbums(id))]
+
+        case .spotifySearchArtistSongs(let id):
+            return contentSongRows(c.spotifyArtistSongs[id], empty: "No top songs")
+
+        case .spotifySearchArtistAlbums(let id):
+            let contents = c.spotifyArtistAlbums[id] ?? SpotifySearchContents(isLoading: true)
+            var rows = albumRows(contents.albums)
+            if contents.isLoading { rows.append(placeholder("Loading…")) }
+            else if let error = contents.error { rows.append(placeholder(error)) }
+            else if contents.albums.count < contents.total { rows.append(MenuItem(id: "more", title: "Show more albums", action: .loadMoreSpotifyArtistAlbums(id))) }
+            return rows.isEmpty ? [placeholder("No albums")] : rows
+
+        case .spotifySearchAlbum(let id):
+            let contents = c.spotifyAlbumSongs[id] ?? SpotifySearchContents(isLoading: true)
+            var rows = spotifySongRows(contents.songs)
+            if contents.isLoading { rows.append(placeholder("Loading…")) }
+            else if let error = contents.error { rows.append(placeholder(error)) }
+            else if contents.songs.count < contents.total { rows.append(MenuItem(id: "more", title: "Show more songs", action: .loadMoreSpotifyAlbumSongs(id))) }
+            return rows.isEmpty ? [placeholder("No songs")] : rows
 
         case .spotifySongs:
             let rows = spotifySongRows(c.spotify.songs)
@@ -326,6 +384,7 @@ nonisolated enum MenuBuilder {
             ]
         case .ready:
             return [
+                MenuItem(id: "search", title: "Search…", detail: c.spotifySearch.term.isEmpty ? nil : c.spotifySearch.term, action: .searchSpotify),
                 MenuItem(id: "songs", title: "Songs", action: .push(.spotifySongs)),
                 MenuItem(id: "artists", title: "Artists", action: .push(.spotifyArtists)),
                 MenuItem(id: "albums", title: "Albums", action: .push(.spotifyAlbums)),
@@ -334,6 +393,23 @@ nonisolated enum MenuBuilder {
                 MenuItem(id: "disconnect", title: "Disconnect from Spotify", action: .disconnectSpotify),
             ]
         }
+    }
+
+    private static func moreRow(kind: SpotifySearchKind, count: Int, total: Int) -> [MenuItem] {
+        guard count < total else { return [] }
+        return [MenuItem(id: "more", title: "Show more \(kind.rawValue)", action: .loadMoreSpotifySearch(kind))]
+    }
+
+    private static func albumRows(_ albums: [SpotifyLibraryAlbum]) -> [MenuItem] {
+        albums.map { MenuItem(id: $0.uri, title: $0.name, detail: $0.artists.map(\.name).joined(separator: ", "), action: .openSpotifySearchAlbum($0.id)) }
+    }
+
+    private static func contentSongRows(_ contents: SpotifySearchContents?, empty: String) -> [MenuItem] {
+        guard let contents else { return [placeholder("Loading…")] }
+        var rows = spotifySongRows(contents.songs)
+        if contents.isLoading { rows.append(placeholder("Loading…")) }
+        else if let error = contents.error { rows.append(placeholder(error)) }
+        return rows.isEmpty ? [placeholder(empty)] : rows
     }
 
     private static func appleMusicRows(_ c: MenuContext) -> [MenuItem] {

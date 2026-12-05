@@ -1,13 +1,13 @@
 import Foundation
 import Observation
 
-nonisolated struct SpotifyLibraryArtist: Decodable, Equatable, Sendable, Identifiable {
+nonisolated struct SpotifyLibraryArtist: Decodable, Equatable, Hashable, Sendable, Identifiable {
     let id: String
     let name: String
     let uri: String
 }
 
-nonisolated struct SpotifyLibrarySong: Decodable, Equatable, Sendable, Identifiable {
+nonisolated struct SpotifyLibrarySong: Decodable, Equatable, Hashable, Sendable, Identifiable {
     let id: String
     let name: String
     let uri: String
@@ -24,7 +24,7 @@ nonisolated struct SpotifyLibraryPlaylist: Decodable, Equatable, Sendable, Ident
     let uri: String
 }
 
-nonisolated struct SpotifyLibraryAlbum: Decodable, Sendable, Identifiable {
+nonisolated struct SpotifyLibraryAlbum: Decodable, Equatable, Hashable, Sendable, Identifiable {
     let id: String
     let name: String
     let uri: String
@@ -32,6 +32,38 @@ nonisolated struct SpotifyLibraryAlbum: Decodable, Sendable, Identifiable {
     var songs: [SpotifyLibrarySong] = []
 
     private enum CodingKeys: String, CodingKey { case id, name, uri, artists }
+}
+
+nonisolated enum SpotifySearchKind: String, Equatable, Sendable {
+    case songs, artists, albums
+
+    var apiValue: String {
+        switch self {
+        case .songs: "track"
+        case .artists: "artist"
+        case .albums: "album"
+        }
+    }
+}
+
+nonisolated struct SpotifySearchResults: Sendable {
+    var term = ""
+    var songs: [SpotifyLibrarySong] = []
+    var artists: [SpotifyLibraryArtist] = []
+    var albums: [SpotifyLibraryAlbum] = []
+    var songTotal = 0
+    var artistTotal = 0
+    var albumTotal = 0
+    var isLoading = false
+    var error: String?
+}
+
+nonisolated struct SpotifySearchContents: Sendable {
+    var songs: [SpotifyLibrarySong] = []
+    var albums: [SpotifyLibraryAlbum] = []
+    var total = 0
+    var isLoading = false
+    var error: String?
 }
 
 nonisolated struct SpotifySavedAlbum: Decodable, Sendable {
@@ -50,14 +82,17 @@ nonisolated struct SpotifyLibrarySnapshot: Sendable {
 }
 
 nonisolated enum SpotifyLibraryError: LocalizedError {
-    case invalidResponse, forbidden, rateLimited(Int), server(Int)
+    case invalidResponse, badRequest, forbidden, notFound, rateLimited(Int), unavailable, server(Int)
 
     var errorDescription: String? {
         switch self {
-        case .invalidResponse: "Spotify returned an unexpected library response."
-        case .forbidden: "Spotify denied library access. Check your app's Spotify access settings."
+        case .invalidResponse: "Spotify returned an unexpected response."
+        case .badRequest: "Spotify couldn't understand that request. Try a different search."
+        case .forbidden: "Spotify denied access. Check your app's Spotify access settings."
+        case .notFound: "That Spotify item is no longer available."
         case .rateLimited(let seconds): "Spotify is busy. Try again in \(seconds) seconds."
-        case .server(let status): "Couldn't load Spotify library (HTTP \(status))."
+        case .unavailable: "Spotify is temporarily unavailable. Please try again."
+        case .server(let status): "Spotify couldn't complete the request (HTTP \(status))."
         }
     }
 }
@@ -65,7 +100,16 @@ nonisolated enum SpotifyLibraryError: LocalizedError {
 nonisolated struct SpotifyPage<Item: Decodable & Sendable>: Decodable, Sendable {
     let items: [Item?]
     let next: String?
+    let total: Int?
 }
+
+nonisolated struct SpotifySearchResponse: Decodable, Sendable {
+    let tracks: SpotifyPage<SpotifyLibrarySong>?
+    let artists: SpotifyPage<SpotifyLibraryArtist>?
+    let albums: SpotifyPage<SpotifyLibraryAlbum>?
+}
+
+nonisolated struct SpotifyTopTracksResponse: Decodable, Sendable { let tracks: [SpotifyLibrarySong] }
 
 nonisolated struct SpotifySavedSong: Decodable, Sendable {
     let track: SpotifyLibrarySong?
@@ -190,6 +234,43 @@ final class SpotifyLibraryAPI {
         return items.compactMap(\.song)
     }
 
+    func search(_ term: String, kinds: [SpotifySearchKind], offset: Int = 0) async throws -> SpotifySearchResponse {
+        var components = URLComponents(string: "https://api.spotify.com/v1/search")!
+        components.queryItems = [URLQueryItem(name: "q", value: term),
+                                 URLQueryItem(name: "type", value: kinds.map(\.apiValue).joined(separator: ",")),
+                                 URLQueryItem(name: "limit", value: "10"),
+                                 URLQueryItem(name: "offset", value: String(offset))]
+        guard let url = components.url else { throw SpotifyLibraryError.invalidResponse }
+        return try decode(SpotifySearchResponse.self, from: try await get(url))
+    }
+
+    func fetchArtistTopSongs(id: String) async throws -> [SpotifyLibrarySong] {
+        try validateID(id)
+        let data = try await get(URL(string: "https://api.spotify.com/v1/artists/\(id)/top-tracks")!)
+        return try decode(SpotifyTopTracksResponse.self, from: data).tracks
+    }
+
+    func fetchArtistAlbums(id: String, offset: Int) async throws -> SpotifyPage<SpotifyLibraryAlbum> {
+        try validateID(id)
+        let url = URL(string: "https://api.spotify.com/v1/artists/\(id)/albums?include_groups=album,single&limit=10&offset=\(offset)")!
+        return try decode(SpotifyPage<SpotifyLibraryAlbum>.self, from: try await get(url))
+    }
+
+    func fetchAlbumSongs(id: String, offset: Int) async throws -> SpotifyPage<SpotifyLibrarySong> {
+        try validateID(id)
+        let url = URL(string: "https://api.spotify.com/v1/albums/\(id)/tracks?limit=10&offset=\(offset)")!
+        return try decode(SpotifyPage<SpotifyLibrarySong>.self, from: try await get(url))
+    }
+
+    private func validateID(_ id: String) throws {
+        guard !id.isEmpty, id.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }) else { throw SpotifyLibraryError.invalidResponse }
+    }
+
+    private func decode<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {
+        do { return try JSONDecoder().decode(type, from: data) }
+        catch { throw SpotifyLibraryError.invalidResponse }
+    }
+
     private func unique<T: Identifiable>(_ items: [T]) -> [T] {
         var ids = Set<T.ID>()
         return items.filter { ids.insert($0.id).inserted }
@@ -230,13 +311,16 @@ final class SpotifyLibraryAPI {
             let (data, response) = try await transport(request)
             switch response.statusCode {
             case 200: return data
+            case 400: throw SpotifyLibraryError.badRequest
             case 401:
                 if attempt == 1 { throw SpotifyAuthError.signInRequired }
             case 403: throw SpotifyLibraryError.forbidden
+            case 404: throw SpotifyLibraryError.notFound
             case 429:
                 let delay = max(1, Int(response.value(forHTTPHeaderField: "Retry-After") ?? "") ?? 30)
                 retryAfter = Date().addingTimeInterval(Double(delay))
                 throw SpotifyLibraryError.rateLimited(delay)
+            case 500...599: throw SpotifyLibraryError.unavailable
             default: throw SpotifyLibraryError.server(response.statusCode)
             }
         }
@@ -250,6 +334,10 @@ final class SpotifyLibrary {
     private(set) var playlistContents: [String: SpotifyPlaylistContents] = [:]
     private(set) var snapshot = SpotifyLibrarySnapshot()
     private(set) var state = SpotifyLibraryState.disconnected
+    private(set) var searchResults = SpotifySearchResults()
+    private(set) var artistSongs: [String: SpotifySearchContents] = [:]
+    private(set) var artistAlbums: [String: SpotifySearchContents] = [:]
+    private(set) var albumSongs: [String: SpotifySearchContents] = [:]
     @ObservationIgnored var onChange: (() -> Void)?
     @ObservationIgnored private let api: SpotifyLibraryAPI
 
@@ -260,8 +348,76 @@ final class SpotifyLibrary {
         generation = UUID()
         snapshot = SpotifyLibrarySnapshot()
         playlistContents = [:]
+        searchResults = SpotifySearchResults()
+        artistSongs = [:]
+        artistAlbums = [:]
+        albumSongs = [:]
         state = .disconnected
         onChange?()
+    }
+
+    func search(_ term: String) async {
+        let term = term.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !term.isEmpty else { return }
+        searchResults = SpotifySearchResults(term: term, isLoading: true)
+        defer { onChange?() }
+        do {
+            let response = try await api.search(term, kinds: [.songs, .artists, .albums])
+            searchResults.songs = unique(response.tracks?.items.compactMap { $0 } ?? [])
+            searchResults.artists = unique(response.artists?.items.compactMap { $0 } ?? [])
+            searchResults.albums = unique(response.albums?.items.compactMap { $0 } ?? [])
+            searchResults.songTotal = response.tracks?.total ?? searchResults.songs.count
+            searchResults.artistTotal = response.artists?.total ?? searchResults.artists.count
+            searchResults.albumTotal = response.albums?.total ?? searchResults.albums.count
+            searchResults.isLoading = false
+        } catch { searchResults.isLoading = false; searchResults.error = message(for: error) }
+    }
+
+    func loadMoreSearch(_ kind: SpotifySearchKind) async {
+        guard !searchResults.isLoading, !searchResults.term.isEmpty else { return }
+        searchResults.isLoading = true
+        defer { searchResults.isLoading = false; onChange?() }
+        do {
+            let offset = kind == .songs ? searchResults.songs.count : kind == .artists ? searchResults.artists.count : searchResults.albums.count
+            let response = try await api.search(searchResults.term, kinds: [kind], offset: offset)
+            switch kind {
+            case .songs: searchResults.songs = unique(searchResults.songs + (response.tracks?.items.compactMap { $0 } ?? []))
+            case .artists: searchResults.artists = unique(searchResults.artists + (response.artists?.items.compactMap { $0 } ?? []))
+            case .albums: searchResults.albums = unique(searchResults.albums + (response.albums?.items.compactMap { $0 } ?? []))
+            }
+        } catch { searchResults.error = message(for: error) }
+    }
+
+    func loadArtistSongs(id: String) async {
+        artistSongs[id] = SpotifySearchContents(isLoading: true)
+        defer { onChange?() }
+        do { let songs = unique(try await api.fetchArtistTopSongs(id: id)); artistSongs[id] = SpotifySearchContents(songs: songs, total: songs.count) }
+        catch { artistSongs[id] = SpotifySearchContents(error: message(for: error)) }
+    }
+
+    func loadArtistAlbums(id: String, more: Bool = false) async {
+        var contents = more ? (artistAlbums[id] ?? SpotifySearchContents()) : SpotifySearchContents()
+        guard !contents.isLoading else { return }
+        contents.isLoading = true; artistAlbums[id] = contents
+        defer { onChange?() }
+        do { let page = try await api.fetchArtistAlbums(id: id, offset: more ? contents.albums.count : 0); contents.albums = unique(contents.albums + page.items.compactMap { $0 }); contents.total = page.total ?? contents.albums.count; contents.isLoading = false; artistAlbums[id] = contents }
+        catch { contents.isLoading = false; contents.error = message(for: error); artistAlbums[id] = contents }
+    }
+
+    func loadAlbumSongs(id: String, more: Bool = false) async {
+        var contents = more ? (albumSongs[id] ?? SpotifySearchContents()) : SpotifySearchContents()
+        guard !contents.isLoading else { return }
+        contents.isLoading = true; albumSongs[id] = contents
+        defer { onChange?() }
+        do { let page = try await api.fetchAlbumSongs(id: id, offset: more ? contents.songs.count : 0); contents.songs = unique(contents.songs + page.items.compactMap { $0 }); contents.total = page.total ?? contents.songs.count; contents.isLoading = false; albumSongs[id] = contents }
+        catch { contents.isLoading = false; contents.error = message(for: error); albumSongs[id] = contents }
+    }
+
+    private func unique<T: Identifiable>(_ items: [T]) -> [T] where T.ID: Hashable { var ids = Set<T.ID>(); return items.filter { ids.insert($0.id).inserted } }
+
+    private func message(for error: Error) -> String {
+        if let error = error as? LocalizedError, let message = error.errorDescription { return message }
+        return "Couldn't reach Spotify. Check your connection and try again."
     }
 
     /// Loads playlist tracks even if their song lists have never been opened.

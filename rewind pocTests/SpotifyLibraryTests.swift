@@ -164,7 +164,7 @@ struct SpotifyLibraryTests {
         context.spotifyLinked = true
         context.spotifyState = .ready
         rows = MenuBuilder.items(for: .spotify, context: context)
-        #expect(rows.map(\.title) == ["Songs", "Artists", "Albums", "Playlists",
+        #expect(rows.map(\.title) == ["Search…", "Songs", "Artists", "Albums", "Playlists",
                                       "Refresh Spotify Library", "Disconnect from Spotify"])
         #expect(rows.last?.action == .disconnectSpotify)
         #expect(MenuBuilder.items(for: .settings, context: context).allSatisfy {
@@ -304,5 +304,22 @@ struct SpotifyLibraryTests {
         let unavailable = try decoder.decode(SpotifyLibrarySong.self, from: Data(unavailableJSON.utf8))
         context.spotify.songs = [unavailable]
         #expect(MenuBuilder.items(for: .spotifySongs, context: context).first { $0.id == song.uri }?.action == MenuAction.none)
+    }
+
+    @Test func searchUsesSpotifyReferenceTypeValuesAndPaging() async throws {
+        var captured: [URLComponents] = []
+        let api = SpotifyLibraryAPI(token: { _ in "test" }, transport: { request in
+            let url = try #require(request.url)
+            captured.append(try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)))
+            return try response(request, #"{"tracks":{"items":[],"next":null,"total":0},"artists":{"items":[],"next":null,"total":0},"albums":{"items":[],"next":null,"total":0}}"#)
+        })
+
+        _ = try await api.search("Miles Davis", kinds: [.songs, .artists, .albums], offset: 10)
+
+        let query = try #require(captured.first).queryItems ?? []
+        #expect(query.first { $0.name == "q" }?.value == "Miles Davis")
+        #expect(query.first { $0.name == "type" }?.value == "track,artist,album")
+        #expect(query.first { $0.name == "limit" }?.value == "10")
+        #expect(query.first { $0.name == "offset" }?.value == "10")
     }
 }

@@ -65,10 +65,15 @@ struct ContentView: View {
             Button("Search") { model.searchAppleMusic() }
             Button("Cancel", role: .cancel) {}
         }
+        .alert("Search Spotify", isPresented: $model.showingSpotifySearch) {
+            TextField("Songs, artists, albums", text: $model.spotifySearchText)
+                .autocorrectionDisabled()
+            Button("Search") { model.searchSpotify() }
+            Button("Cancel", role: .cancel) {}
+        }
     }
 }
 
 #Preview {
     ContentView(model: .live())
 }
-
