@@ -12,6 +12,8 @@
 		000000000000000300000003 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000310000003 /* FirebaseStorage */; };
 		000000000000000300000004 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000310000004 /* FirebaseAnalytics */; };
 		000000000000000300000005 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000310000005 /* FirebaseRemoteConfig */; };
+		09BE1FE830C3A01E00DEB47B /* SpotifyiOS.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 09BE1FE730C3A01E00DEB47B /* SpotifyiOS.xcframework */; };
+		09BE1FE930C3A01E00DEB47B /* SpotifyiOS.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 09BE1FE730C3A01E00DEB47B /* SpotifyiOS.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		09D4258230C0446B0099B877 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 09D4258130C0446B0099B877 /* GoogleMobileAds */; };
 /* End PBXBuildFile section */
 
@@ -25,9 +27,22 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		09BE1FEA30C3A01E00DEB47B /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			dstPath = "";
+			dstSubfolder = Frameworks;
+			files = (
+				09BE1FE930C3A01E00DEB47B /* SpotifyiOS.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		000000000000000000000120 /* rewind poc.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "rewind poc.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		000000000000000000000220 /* rewind pocTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "rewind pocTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		09BE1FE730C3A01E00DEB47B /* SpotifyiOS.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = SpotifyiOS.xcframework; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -48,6 +63,7 @@
 			isa = PBXFrameworksBuildPhase;
 			files = (
 				09D4258230C0446B0099B877 /* GoogleMobileAds in Frameworks */,
+				09BE1FE830C3A01E00DEB47B /* SpotifyiOS.xcframework in Frameworks */,
 				000000000000000300000001 /* FirebaseCore in Frameworks */,
 				000000000000000300000002 /* FirebaseAuth in Frameworks */,
 				000000000000000300000003 /* FirebaseStorage in Frameworks */,
@@ -85,6 +101,7 @@
 		09D4258030C0446B0099B877 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				09BE1FE730C3A01E00DEB47B /* SpotifyiOS.xcframework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -99,6 +116,7 @@
 				000000000000000120000000 /* Sources */,
 				000000000000000130000000 /* Frameworks */,
 				000000000000000140000000 /* Resources */,
+				09BE1FEA30C3A01E00DEB47B /* Embed Frameworks */,
 			);
 			buildRules = (
 			);

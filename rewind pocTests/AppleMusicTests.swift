@@ -75,3 +75,4 @@ struct AppleMusicMenuTests {
         #expect(q.ordered.map(\.title) == ["One", "Two", "Three"])
     }
 }
+
