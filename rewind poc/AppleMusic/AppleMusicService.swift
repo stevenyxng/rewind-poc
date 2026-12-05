@@ -66,7 +66,11 @@ final class AppleMusicService {
                     })
             } catch {
                 guard let self, !Task.isCancelled else { return }
-                self.results = AppleMusicSearch(term: term, error: "Search failed: \(error.localizedDescription)")
+                if let tokenError = error as? MusicTokenRequestError, tokenError == .developerTokenRequestFailed {
+                    self.results = AppleMusicSearch(term: term, error: "Apple Music search is unavailable. Check the app's MusicKit configuration and try again.")
+                } else {
+                    self.results = AppleMusicSearch(term: term, error: "Search failed: \(error.localizedDescription)")
+                }
             }
         }
     }
