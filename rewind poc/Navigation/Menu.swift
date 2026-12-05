@@ -504,7 +504,7 @@ nonisolated enum MenuBuilder {
 
     private static func spotifySongRows(_ songs: [SpotifyLibrarySong]) -> [MenuItem] {
         songs.map {
-            MenuItem(id: $0.uri, title: $0.name, detail: $0.canPlay ? "Spotify" : "Unavailable",
+            MenuItem(id: $0.uri, title: $0.name, detail: $0.canPlay ? nil : "Unavailable",
                      action: $0.canPlay ? .playSpotify($0.uri) : .none)
         }
     }
