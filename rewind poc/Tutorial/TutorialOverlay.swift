@@ -20,6 +20,7 @@ extension View {
 /// Coach marks: a pulsing highlight on the wheel plus a tip card over the display.
 /// Touches pass straight through (except the Skip button), so the real UI keeps working.
 struct TutorialOverlay: View {
+    @Environment(\.theme) private var theme
     let step: TutorialStep
     let displayRect: CGRect
     let wheelRect: CGRect
@@ -44,13 +45,13 @@ struct TutorialOverlay: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("\(step.rawValue + 1) of \(TutorialStep.allCases.count)")
-                    .font(Theme.monoFont)
+                    .font(theme.monoFont)
                     .opacity(0.7)
                 Spacer()
                 if step != .done {
                     Button("Skip", action: onSkip)
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Theme.selectionText)
+                        .foregroundStyle(theme.selectionText)
                 }
             }
             Text(step.title)
@@ -59,9 +60,9 @@ struct TutorialOverlay: View {
                 .font(.system(size: 14))
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .foregroundStyle(Theme.selectionText)
+        .foregroundStyle(theme.selectionText)
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Theme.primary))
+        .background(RoundedRectangle(cornerRadius: 14).fill(theme.primary))
         .shadow(color: .black.opacity(0.15), radius: 10, y: 4)
         .id(step)
         .transition(.opacity)
@@ -70,6 +71,7 @@ struct TutorialOverlay: View {
 
 /// Pulsing ring around the part of the wheel the current step is about.
 private struct WheelHighlight: View {
+    @Environment(\.theme) private var theme
     let target: TutorialTarget
     let wheelRect: CGRect
 
@@ -91,7 +93,7 @@ private struct WheelHighlight: View {
             case .ring:
                 // A dashed circle that rotates around the ring, hinting "spin me".
                 Circle()
-                    .stroke(Theme.accent, style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [10, 12]))
+                    .stroke(theme.accent, style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [10, 12]))
                     .frame(width: labelRadius * 2, height: labelRadius * 2)
                     .rotationEffect(.degrees(spin ? 360 : 0))
                     .position(c)
@@ -113,7 +115,7 @@ private struct WheelHighlight: View {
 
     private func ring(diameter: CGFloat, at point: CGPoint) -> some View {
         Circle()
-            .stroke(Theme.accent, lineWidth: 3)
+            .stroke(theme.accent, lineWidth: 3)
             .frame(width: diameter, height: diameter)
             .scaleEffect(pulse ? 1.08 : 0.96)
             .opacity(pulse ? 0.55 : 1)

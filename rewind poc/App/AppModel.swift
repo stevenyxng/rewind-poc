@@ -149,6 +149,7 @@ final class AppModel {
                     shuffle: settings.shuffle,
                     repeatMode: settings.repeatMode,
                     appearance: settings.appearance,
+                    theme: settings.theme,
                     version: Self.version)
     }
 
@@ -376,6 +377,8 @@ final class AppModel {
         switch toggle {
         case .appearance:
             settings.appearance = settings.appearance.next
+        case .theme:
+            settings.theme = settings.theme.next
         case .clickSound:
             settings.clickSound.toggle()
             clickSound.isEnabled = settings.clickSound

@@ -49,6 +49,16 @@ struct MenuNavigationTests {
         #expect(row?.action == .toggle(.appearance))
     }
 
+    @Test func themeCyclesAndShowsInSettings() {
+        #expect(ThemeID.minimal.next == .pearl)
+        #expect(ThemeID.arcade.next == .minimal)
+        var c = context
+        c.theme = .lcd
+        let row = MenuBuilder.items(for: .settings, context: c).first { $0.id == "theme" }
+        #expect(row?.detail == "Backlight")
+        #expect(row?.action == .toggle(.theme))
+    }
+
     @Test func cloudNotConfigured() {
         var c = context
         c.cloudState = .notConfigured

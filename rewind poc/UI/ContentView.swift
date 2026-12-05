@@ -3,7 +3,16 @@ import UniformTypeIdentifiers
 
 /// Portrait layout: menus / Now Playing on top, click wheel centered below.
 struct ContentView: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: AppModel
+
+    @ViewBuilder private var screenFrame: some View {
+        if let bezel = theme.screenBezel {
+            let shape = RoundedRectangle(cornerRadius: theme.screenCorner == 0 ? 0 : theme.screenCorner + 6, style: .continuous)
+            shape.fill(bezel)
+                .overlay(shape.inset(by: 1).stroke(.black.opacity(0.35), lineWidth: 1))
+        }
+    }
 
     static let importTypes: [UTType] = [
         .mp3, .mpeg4Audio, .aiff, .wav, UTType("org.xiph.flac"), UTType("public.aac-audio"), .audio,
@@ -17,7 +26,9 @@ struct ContentView: View {
             let displayHeight = geo.size.height - wheelSize - 40
             VStack(spacing: 0) {
                 DisplayView(model: model)
-                    .frame(height: displayHeight)
+                    .frame(height: displayHeight - (theme.screenBezel == nil ? 0 : 20))
+                    .padding(theme.screenBezel == nil ? 0 : 10)
+                    .background { screenFrame }
                     .tutorialAnchor(.display)
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
@@ -25,6 +36,7 @@ struct ContentView: View {
                 ClickWheelView { model.handle($0) }
                     .frame(width: wheelSize, height: wheelSize)
                     .tutorialAnchor(.wheel)
+                    .splashReveal(offset: 70, duration: 0.6, curve: (0.2, 0.8, 0.2, 1), delay: 0.12)
                 Spacer(minLength: 0)
             }
             .frame(width: geo.size.width, height: geo.size.height)
@@ -41,10 +53,17 @@ struct ContentView: View {
                 .animation(.easeInOut(duration: 0.25), value: model.tutorial.isActive)
             }
         }
+<<<<<<< HEAD
         .background(Theme.background.ignoresSafeArea())
         .onChange(of: model.hasNowPlaying, initial: true) { _, _ in
             model.presentDefaultPlayback()
         }
+=======
+        .background(
+            LinearGradient(colors: theme.body.count > 1 ? theme.body : theme.body + theme.body,
+                           startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea())
+>>>>>>> main
         .fileImporter(isPresented: $model.showingImporter, allowedContentTypes: Self.importTypes,
                       allowsMultipleSelection: true) { model.handleImport($0) }
         .alert("Search Apple Music", isPresented: $model.showingAppleMusicSearch) {

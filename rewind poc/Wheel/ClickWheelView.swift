@@ -17,6 +17,7 @@ enum WheelConfig {
 
 /// The on-screen click wheel. Reports raw `WheelEvent`s; it has no knowledge of menus or playback.
 struct ClickWheelView: View {
+    @Environment(\.theme) private var theme
     var onEvent: (WheelEvent) -> Void
 
     @State private var active = false
@@ -40,10 +41,25 @@ struct ClickWheelView: View {
 
             ZStack {
                 Circle()
-                    .fill(Theme.wheel)
+                    .fill(theme.wheelRing)
+                    .overlay {
+                        if let bezel = theme.screenBezel {
+                            Circle().strokeBorder(bezel, lineWidth: 10)
+                            Circle().inset(by: 1).stroke(.black.opacity(0.35), lineWidth: 1)
+                        }
+                    }
+                    .shadow(color: .black.opacity(theme.wheelShadow == .soft ? 0.25 : theme.wheelShadow == .hard ? 1 : 0),
+                            radius: theme.wheelShadow == .hard ? 0 : 10,
+                            x: theme.wheelShadow == .hard ? 5 : 0, y: theme.wheelShadow == .hard ? 5 : 4)
                 Circle()
-                    .fill(pressed(.center) ? Theme.wheelPressed : Theme.background)
-                    .overlay(Circle().strokeBorder(Theme.hairline, lineWidth: 1))
+                    .fill(pressed(.center) ? theme.wheelCenterPressed : theme.wheelCenter)
+                    .overlay {
+                        if theme.wheelShadow == .soft {
+                            Circle().fill(LinearGradient(colors: [.white.opacity(0.35), .clear],
+                                                         startPoint: .top, endPoint: .bottom))
+                        }
+                    }
+                    .overlay(Circle().strokeBorder(theme.wheelStroke, lineWidth: 1))
                     .frame(width: inner * 2, height: inner * 2)
 
                 Text("MENU")
@@ -87,7 +103,7 @@ struct ClickWheelView: View {
     }
 
     private func labelColor(_ zone: WheelZone) -> Color {
-        pressed(zone) ? Theme.primary : Theme.secondary
+        pressed(zone) ? theme.wheelLabelPressed : theme.wheelLabel
     }
 
     private func symbol(_ name: String, zone: WheelZone) -> some View {

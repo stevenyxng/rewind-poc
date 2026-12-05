@@ -1,5 +1,9 @@
 {
+<<<<<<< HEAD
   "originHash" : "03651f2e356682d9ff3c19f48721f41adee49ee676f5dbdcab8120359ace4980",
+=======
+  "originHash" : "2d3f06aab1ccdfff7b100ca10208a834bfb664b3c50890610f1e3c349eb3fbf3",
+>>>>>>> main
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
