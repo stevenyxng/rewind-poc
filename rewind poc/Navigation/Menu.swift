@@ -115,7 +115,9 @@ nonisolated enum MenuBuilder {
             var items = [MenuItem(id: "music", title: "Music", action: .push(.music))]
             items.append(MenuItem(id: "shuffle", title: "Shuffle Songs", action: .shuffleAll))
             items.append(MenuItem(id: "settings", title: "Settings", action: .push(.settings)))
-            items.append(MenuItem(id: "nowPlaying", title: "Currently Playing", action: .push(.nowPlaying)))
+            if c.hasNowPlaying {
+                items.append(MenuItem(id: "nowPlaying", title: "Now Playing", action: .push(.nowPlaying)))
+            }
             return items
 
         case .music:

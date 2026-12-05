@@ -195,7 +195,7 @@ final class AppModel {
         switch navigator.screen {
         case .nowPlaying:
             endScrub()
-            navigator.revealMainMenu()
+            navigator.revealPreviousMenu()
             haptics.detent()
             clickSound.play()
         case .hapticsLab:
@@ -247,7 +247,7 @@ final class AppModel {
         case .menu:
             if navigator.screen == .nowPlaying {
                 endScrub()
-                navigator.revealMainMenu()
+                navigator.revealPreviousMenu()
             } else if navigator.screen == .main, hasNowPlaying {
                 openNowPlaying()
             } else {

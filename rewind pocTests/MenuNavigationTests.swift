@@ -14,19 +14,19 @@ struct MenuNavigationTests {
         MenuNavigator { MenuBuilder.items(for: $0, context: context) }
     }
 
-    @Test func currentlyPlayingRemainsAccessibleAfterSettings() {
-        for loaded in [false, true] {
-            var c = context
-            c.hasNowPlaying = loaded
-            #expect(MenuBuilder.items(for: .main, context: c).map(\.title)
-                    == ["Music", "Shuffle Songs", "Settings", "Currently Playing"])
-            let nav = navigator(c)
-            for _ in 0..<3 { _ = nav.move(.forward) }
-            #expect(nav.select() == .push(.nowPlaying))
-            #expect(nav.screen == .nowPlaying)
-            #expect(nav.back())
-            #expect(nav.current.selected == 3)
-        }
+    @Test func nowPlayingAppearsOnlyWithAnActiveSong() {
+        #expect(MenuBuilder.items(for: .main, context: context).map(\.title)
+                == ["Music", "Shuffle Songs", "Settings"])
+        var playing = context
+        playing.hasNowPlaying = true
+        #expect(MenuBuilder.items(for: .main, context: playing).map(\.title)
+                == ["Music", "Shuffle Songs", "Settings", "Now Playing"])
+        let nav = navigator(playing)
+        for _ in 0..<3 { _ = nav.move(.forward) }
+        #expect(nav.select() == .push(.nowPlaying))
+        #expect(nav.screen == .nowPlaying)
+        #expect(nav.back())
+        #expect(nav.current.selected == 3)
     }
 
     @Test func musicAndSettingsMenus() {

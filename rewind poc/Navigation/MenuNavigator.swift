@@ -33,10 +33,10 @@ final class MenuNavigator {
         push(.nowPlaying)
     }
 
-    /// The first wheel tick reveals the menu without skipping its highlighted row.
-    func revealMainMenu() {
+    /// Dismisses Now Playing while preserving the exact browsing screen and highlighted row below it.
+    func revealPreviousMenu() {
         prefersNowPlaying = false
-        pop(to: .main)
+        if screen == .nowPlaying { back() }
     }
 
     /// Rows that fit on the display; set by the view from its height.

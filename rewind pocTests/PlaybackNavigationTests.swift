@@ -19,18 +19,21 @@ struct PlaybackNavigationTests {
 
     @Test func revealingMenuKeepsSelectionAndAllowsScrolling() {
         let nav = navigator()
+        nav.push(.music)
+        _ = nav.move(.forward)
+        _ = nav.move(.forward)
         nav.showNowPlaying()
-        nav.revealMainMenu()
-        #expect(nav.screen == .main)
-        #expect(nav.current.selected == 0)
+        nav.revealPreviousMenu()
+        #expect(nav.screen == .music)
+        #expect(nav.current.selected == 2)
         #expect(nav.move(.forward) == .moved)
-        #expect(nav.selectedItem?.title == "Shuffle Songs")
+        #expect(nav.selectedItem?.title == "Local Files")
     }
 
     @Test func playbackUpdatesDoNotInterruptBrowsing() {
         let nav = navigator()
         nav.showNowPlaying()
-        nav.revealMainMenu()
+        nav.revealPreviousMenu()
         nav.select()
         #expect(nav.screen == .music)
         nav.presentPlaybackIfPreferred(hasTrack: false)
@@ -41,14 +44,14 @@ struct PlaybackNavigationTests {
     @Test func returningToAppPrefersPlaybackAgain() {
         let nav = navigator()
         nav.showNowPlaying()
-        nav.revealMainMenu()
+        nav.revealPreviousMenu()
         nav.push(.settings)
         nav.preferPlayback(hasTrack: true)
         #expect(nav.screen == .nowPlaying)
-        nav.revealMainMenu()
-        #expect(nav.screen == .main)
+        nav.revealPreviousMenu()
+        #expect(nav.screen == .settings)
         nav.preferPlayback(hasTrack: false)
-        #expect(nav.screen == .main)
+        #expect(nav.screen == .settings)
         nav.presentPlaybackIfPreferred(hasTrack: true)
         #expect(nav.screen == .nowPlaying)
     }
