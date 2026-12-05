@@ -2,12 +2,17 @@ import SwiftUI
 
 @main
 struct RewindApp: App {
+    /// Change to `true` to restore app-open ads at cold launch and foreground return.
+    private static let appOpenAdsEnabled = false
+
     @State private var model = AppModel.live()
     @Environment(\.scenePhase) private var scenePhase
     @State private var showSplash = true
     @State private var splashRevealed = false
     @State private var splashAnimationFinished = false
     @State private var coldLaunchPending = true
+    @State private var isSceneActive = false
+    @State private var returnedFromBackground = false
 
     var body: some Scene {
         WindowGroup {
@@ -32,9 +37,30 @@ struct RewindApp: App {
             .environment(\.theme, Theme.of(model.settings.theme))
             .preferredColorScheme(Theme.of(model.settings.theme).colorScheme ?? model.settings.appearance.colorScheme)
             .task {
-                // App-open ads are temporarily disabled.
-                coldLaunchPending = false
-                finishSplashIfReady()
+                if Self.appOpenAdsEnabled {
+                    #if os(iOS)
+                    AppOpenAdManager.shared.startForColdLaunch(
+                        canPresent: { coldLaunchPending && isSceneActive },
+                        completion: {
+                            coldLaunchPending = false
+                            finishSplashIfReady()
+                        }
+                    )
+                    Task {
+                        try? await Task.sleep(for: .seconds(5))
+                        if !AppOpenAdManager.shared.isShowing {
+                            coldLaunchPending = false
+                            finishSplashIfReady()
+                        }
+                    }
+                    #else
+                    coldLaunchPending = false
+                    finishSplashIfReady()
+                    #endif
+                } else {
+                    coldLaunchPending = false
+                    finishSplashIfReady()
+                }
                 await model.start()
             }
             .onOpenURL { url in
@@ -42,15 +68,25 @@ struct RewindApp: App {
             }
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
+            isSceneActive = phase == .active
             switch phase {
             case .active:
                 model.spotifyManager.setAppActive(true)
+                #if os(iOS)
+                if returnedFromBackground {
+                    returnedFromBackground = false
+                    if Self.appOpenAdsEnabled {
+                        AppOpenAdManager.shared.showIfAvailable()
+                    }
+                }
+                #endif
                 model.sceneBecameActive()
                 model.becameActive()
             case .inactive:
                 model.spotifyManager.setAppActive(false)
             case .background:
                 model.spotifyManager.setAppActive(false)
+                returnedFromBackground = true
                 model.sceneEnteredBackground()
             default: break
             }
