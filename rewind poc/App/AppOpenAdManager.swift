@@ -10,11 +10,7 @@ final class AppOpenAdManager: NSObject, FullScreenContentDelegate {
     private var ad: AppOpenAd?
     private var loadTime: Date?
     private var isLoading = false
-<<<<<<< HEAD
-    private var isShowing = false
-=======
     private(set) var isShowing = false
->>>>>>> main
     private var started = false
     private var coldLaunchCompletion: (() -> Void)?
 
@@ -76,3 +72,4 @@ final class AppOpenAdManager: NSObject, FullScreenContentDelegate {
     }
 }
 #endif
+

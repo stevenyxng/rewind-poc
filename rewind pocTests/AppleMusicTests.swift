@@ -69,14 +69,10 @@ struct AppleMusicMenuTests {
         let moved = q.move(to: "apple:3")
         #expect(moved)
         #expect(q.current?.title == "Three")
-<<<<<<< HEAD
-        let movedToMissing = q.move(to: "apple:404")
-        #expect(!movedToMissing)
-=======
         let missing = q.move(to: "apple:404")
         #expect(!missing)
->>>>>>> main
         #expect(q.current?.title == "Three")
         #expect(q.ordered.map(\.title) == ["One", "Two", "Three"])
     }
 }
+

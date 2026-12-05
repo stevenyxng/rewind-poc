@@ -53,17 +53,10 @@ struct ContentView: View {
                 .animation(.easeInOut(duration: 0.25), value: model.tutorial.isActive)
             }
         }
-<<<<<<< HEAD
-        .background(Theme.background.ignoresSafeArea())
-        .onChange(of: model.hasNowPlaying, initial: true) { _, _ in
-            model.presentDefaultPlayback()
-        }
-=======
         .background(
             LinearGradient(colors: theme.body.count > 1 ? theme.body : theme.body + theme.body,
                            startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea())
->>>>>>> main
         .fileImporter(isPresented: $model.showingImporter, allowedContentTypes: Self.importTypes,
                       allowsMultipleSelection: true) { model.handleImport($0) }
         .alert("Search Apple Music", isPresented: $model.showingAppleMusicSearch) {
@@ -78,3 +71,4 @@ struct ContentView: View {
 #Preview {
     ContentView(model: .live())
 }
+

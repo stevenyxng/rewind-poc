@@ -3,7 +3,8 @@ import Foundation
 /// Every screen the display can show.
 nonisolated enum Screen: Hashable, Sendable {
     case main
-    case music, songs, artists, albums, playlists
+    case music, songs, artists, albums
+    case spotify, spotifySongs, spotifyArtists, spotifyAlbums, spotifyPlaylists
     case spotifyArtist(String)
     case spotifyPlaylist(String)
     case spotifyAlbum(String)
@@ -107,31 +108,39 @@ nonisolated enum MenuBuilder {
                 MenuItem(id: "songs", title: "Songs", action: .push(.songs)),
                 MenuItem(id: "artists", title: "Artists", action: .push(.artists)),
                 MenuItem(id: "albums", title: "Albums", action: .push(.albums)),
-                MenuItem(id: "playlists", title: "Playlists", action: .push(.playlists)),
                 MenuItem(id: "local", title: "Local Files", action: .push(.localFiles)),
                 MenuItem(id: "cloud", title: "Cloud", action: .push(.cloud)),
                 MenuItem(id: "appleMusic", title: "Apple Music", action: .push(.appleMusic)),
+                MenuItem(id: "spotify", title: "Spotify", action: .push(.spotify)),
             ]
 
         case .songs:
-            let rows = (songRows(c.allTracks) + spotifySongRows(c.spotify.songs))
-                .sorted { Track.sortKey($0.title) < Track.sortKey($1.title) }
-            return rows + spotifyFooter(c.spotifyState, hasRows: !rows.isEmpty, empty: "No songs yet")
+            let rows = songRows(c.allTracks)
+            return rows.isEmpty ? [placeholder("No songs yet")] : rows
 
         case .artists:
             let artists = Set(c.allTracks.map(\.artist)).sorted { Track.sortKey($0) < Track.sortKey($1) }
-            let local = artists.map { MenuItem(id: "artist:" + $0, title: $0, action: .push(.artist($0))) }
-            let spotify = c.spotify.artists.map {
-                MenuItem(id: $0.uri, title: $0.name, detail: "Spotify", action: .push(.spotifyArtist($0.id)))
-            }
-            let rows = (local + spotify).sorted { Track.sortKey($0.title) < Track.sortKey($1.title) }
-            return rows + spotifyFooter(c.spotifyState, hasRows: !rows.isEmpty, empty: "No artists")
+            guard !artists.isEmpty else { return [placeholder("No artists")] }
+            return artists.map { MenuItem(id: "artist:" + $0, title: $0, action: .push(.artist($0))) }
 
-        case .playlists:
-            let rows = c.spotify.playlists.map {
-                MenuItem(id: $0.uri, title: $0.name, detail: "Spotify", action: .push(.spotifyPlaylist($0.id)))
+        case .spotify:
+            return spotifyRows(c)
+
+        case .spotifySongs:
+            let rows = spotifySongRows(c.spotify.songs)
+            return rows.isEmpty ? [placeholder("No Spotify songs")] : rows
+
+        case .spotifyArtists:
+            let rows = c.spotify.artists.map {
+                MenuItem(id: $0.uri, title: $0.name, action: .push(.spotifyArtist($0.id)))
             }
-            return rows + spotifyFooter(c.spotifyState, hasRows: !rows.isEmpty, empty: "No Spotify playlists")
+            return rows.isEmpty ? [placeholder("No Spotify artists")] : rows
+
+        case .spotifyPlaylists:
+            let rows = c.spotify.playlists.map {
+                MenuItem(id: $0.uri, title: $0.name, action: .push(.spotifyPlaylist($0.id)))
+            }
+            return rows.isEmpty ? [placeholder("No Spotify playlists")] : rows
 
         case .spotifyPlaylist(let id):
             guard let playlist = c.spotify.playlists.first(where: { $0.id == id }) else {
@@ -177,12 +186,14 @@ nonisolated enum MenuBuilder {
 
         case .albums:
             let albums = Set(c.allTracks.map(\.album)).sorted { Track.sortKey($0) < Track.sortKey($1) }
-            let local = albums.map { MenuItem(id: "album:" + $0, title: $0, action: .push(.album($0))) }
-            let spotify = c.spotify.albums.map {
-                MenuItem(id: $0.uri, title: $0.name, detail: "Spotify", action: .push(.spotifyAlbum($0.id)))
+            guard !albums.isEmpty else { return [placeholder("No albums")] }
+            return albums.map { MenuItem(id: "album:" + $0, title: $0, action: .push(.album($0))) }
+
+        case .spotifyAlbums:
+            let rows = c.spotify.albums.map {
+                MenuItem(id: $0.uri, title: $0.name, action: .push(.spotifyAlbum($0.id)))
             }
-            let rows = (local + spotify).sorted { Track.sortKey($0.title) < Track.sortKey($1.title) }
-            return rows + spotifyFooter(c.spotifyState, hasRows: !rows.isEmpty, empty: "No albums")
+            return rows.isEmpty ? [placeholder("No Spotify albums")] : rows
 
         case .spotifyAlbum(let id):
             guard let album = c.spotify.albums.first(where: { $0.id == id }) else {
@@ -269,11 +280,9 @@ nonisolated enum MenuBuilder {
                 MenuItem(id: "shuffle", title: "Shuffle", detail: onOff(c.shuffle), action: .toggle(.shuffle)),
                 MenuItem(id: "repeat", title: "Repeat", detail: c.repeatMode.label, action: .toggle(.repeatMode)),
                 MenuItem(id: "import", title: "Import Files", action: .importFiles),
-                MenuItem(id: "spotify", title: c.spotifyLinked ? "Disconnect from Spotify" : "Connect to Spotify",
-                         action: c.spotifyLinked ? .disconnectSpotify : .connectSpotify),
                 MenuItem(id: "tutorial", title: "Tutorial", action: .startTutorial),
                 MenuItem(id: "about", title: "About", action: .push(.about)),
-            ] + (c.spotifyLinked ? [MenuItem(id: "spotifyRefresh", title: "Refresh Spotify Library", action: .refreshSpotify)] : [])
+            ]
 
         case .about:
             let cloud: String = switch c.cloudState {
@@ -290,6 +299,40 @@ nonisolated enum MenuBuilder {
 
         case .hapticsLab, .nowPlaying:
             return []        // custom screens
+        }
+    }
+
+    private static func spotifyRows(_ c: MenuContext) -> [MenuItem] {
+        guard c.spotifyLinked else {
+            return [MenuItem(id: "connect", title: "Connect to Spotify", action: .connectSpotify)]
+        }
+
+        switch c.spotifyState {
+        case .disconnected:
+            return [
+                MenuItem(id: "connect", title: "Reconnect to Spotify", action: .connectSpotify),
+                MenuItem(id: "disconnect", title: "Disconnect from Spotify", action: .disconnectSpotify),
+            ]
+        case .loading:
+            return [
+                placeholder("Loading Spotify…"),
+                MenuItem(id: "disconnect", title: "Disconnect from Spotify", action: .disconnectSpotify),
+            ]
+        case .failed(let message):
+            return [
+                placeholder(message),
+                MenuItem(id: "retry", title: "Try Again", action: .refreshSpotify),
+                MenuItem(id: "disconnect", title: "Disconnect from Spotify", action: .disconnectSpotify),
+            ]
+        case .ready:
+            return [
+                MenuItem(id: "songs", title: "Songs", action: .push(.spotifySongs)),
+                MenuItem(id: "artists", title: "Artists", action: .push(.spotifyArtists)),
+                MenuItem(id: "albums", title: "Albums", action: .push(.spotifyAlbums)),
+                MenuItem(id: "playlists", title: "Playlists", action: .push(.spotifyPlaylists)),
+                MenuItem(id: "refresh", title: "Refresh Spotify Library", action: .refreshSpotify),
+                MenuItem(id: "disconnect", title: "Disconnect from Spotify", action: .disconnectSpotify),
+            ]
         }
     }
 

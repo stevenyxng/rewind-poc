@@ -31,13 +31,8 @@ struct NowPlayingView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: title)
                         .font(.system(size: 20, weight: .bold))
-<<<<<<< HEAD
-                        .foregroundStyle(Theme.primary)
-                    Text(verbatim: artist)
-=======
                         .foregroundStyle(theme.primary)
                     Text(player.currentTrack?.artist ?? "")
->>>>>>> main
                         .font(.system(size: 15))
                         .foregroundStyle(theme.secondary)
                 }
@@ -69,11 +64,11 @@ struct NowPlayingView: View {
                 if usesSpotify {
                     Text("Spotify")
                         .font(.caption)
-                        .foregroundStyle(Theme.secondary)
+                        .foregroundStyle(theme.secondary)
                 } else if !player.hasTrack {
                     Text("Connect to Spotify in Settings or choose a song from Music.")
                         .font(.caption)
-                        .foregroundStyle(Theme.secondary)
+                        .foregroundStyle(theme.secondary)
                 }
                 bottomBar
             }
@@ -172,3 +167,4 @@ private struct TimeBar: View {
             : String(format: "%d:%02d", s / 60, s % 60)
     }
 }
+

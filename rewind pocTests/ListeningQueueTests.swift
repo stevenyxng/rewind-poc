@@ -62,19 +62,21 @@ struct ListeningQueueTests {
         #expect(queue.previous() == first)
     }
 
-    @Test func songsMenuQueueIncludesBothSourcesInDisplayedOrder() {
+    @Test func songQueuesStayWithinTheirMusicSource() {
         let spotify = SpotifyLibrarySong(id: "s", name: "Middle", uri: "spotify:track:s",
                                          artists: [], is_playable: true, is_local: false)
         var context = MenuContext()
         context.localTracks = [MenuNavigationTests.track("Zulu"), MenuNavigationTests.track("Alpha")]
         context.spotify.songs = [spotify]
-        let rows = MenuBuilder.playbackRows(for: .songs, context: context)
-        #expect(rows.map(\.row) == [0, 1, 2])
-        #expect(rows[1].song == .spotify(spotify))
-        var queue = ListeningQueue(songs: rows.map(\.song), index: 0)
-        var rng = SystemRandomNumberGenerator()
-        #expect(queue.advance(shuffle: false, repeatMode: .off, repeatAllowed: true, using: &rng) == .spotify(spotify))
-        #expect(queue.advance(shuffle: false, repeatMode: .off, repeatAllowed: true, using: &rng) == rows[2].song)
+
+        let localRows = MenuBuilder.playbackRows(for: .songs, context: context)
+        #expect(localRows.map(\.song) == context.localTracks.sorted {
+            Track.sortKey($0.title) < Track.sortKey($1.title)
+        }.map(ShuffleSong.local))
+
+        let spotifyRows = MenuBuilder.playbackRows(for: .spotifySongs, context: context)
+        #expect(spotifyRows.map(\.row) == [0])
+        #expect(spotifyRows.first?.song == .spotify(spotify))
     }
 
     @Test func playlistPreservesDuplicatesAndExcludesPlayAllRow() {

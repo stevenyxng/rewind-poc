@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 90;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -12,13 +12,9 @@
 		000000000000000300000003 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000310000003 /* FirebaseStorage */; };
 		000000000000000300000004 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000310000004 /* FirebaseAnalytics */; };
 		000000000000000300000005 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000310000005 /* FirebaseRemoteConfig */; };
-<<<<<<< HEAD
-		096FE21B30A7BEEB003094D9 /* SpotifyiOS.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 096FE21930A7BCB3003094D9 /* SpotifyiOS.xcframework */; };
-		096FE21C30A7BEEB003094D9 /* SpotifyiOS.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 096FE21930A7BCB3003094D9 /* SpotifyiOS.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		09D4236230C03B420099B877 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 09D4236130C03B420099B877 /* GoogleMobileAds */; };
-=======
+		09BE1FE830C3A01E00DEB47B /* SpotifyiOS.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 09BE1FE730C3A01E00DEB47B /* SpotifyiOS.xcframework */; };
+		09BE1FE930C3A01E00DEB47B /* SpotifyiOS.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 09BE1FE730C3A01E00DEB47B /* SpotifyiOS.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		09D4258230C0446B0099B877 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 09D4258130C0446B0099B877 /* GoogleMobileAds */; };
->>>>>>> main
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -32,132 +28,21 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		096FE21D30A7BEEB003094D9 /* Embed Frameworks */ = {
+		09BE1FEA30C3A01E00DEB47B /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
 			dstPath = "";
-			dstSubfolderSpec = 10;
+			dstSubfolder = Frameworks;
 			files = (
-				096FE21C30A7BEEB003094D9 /* SpotifyiOS.xcframework in Embed Frameworks */,
+				09BE1FE930C3A01E00DEB47B /* SpotifyiOS.xcframework in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		000000000000000000000120 /* rewind poc.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "rewind poc.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		000000000000000000000220 /* rewind pocTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "rewind pocTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-		096FE19330A7B8EE003094D9 /* rewind-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "rewind-Bridging-Header.h"; sourceTree = "<group>"; };
-		096FE19630A7BCB3003094D9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		096FE19730A7BCB3003094D9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		096FE19830A7BCB3003094D9 /* ConnectionStatusIndicatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionStatusIndicatorView.swift; sourceTree = "<group>"; };
-		096FE19930A7BCB3003094D9 /* ContentCollectionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentCollectionViewController.swift; sourceTree = "<group>"; };
-		096FE19A30A7BCB3003094D9 /* ContentItemCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentItemCell.swift; sourceTree = "<group>"; };
-		096FE19B30A7BCB3003094D9 /* host.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = host.entitlements; sourceTree = "<group>"; };
-		096FE19C30A7BCB3003094D9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		096FE19D30A7BCB3003094D9 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		096FE19F30A7BCB3003094D9 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
-		096FE1A130A7BCB3003094D9 /* My-Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "My-Extensions.swift"; sourceTree = "<group>"; };
-		096FE1A230A7BCB3003094D9 /* PlaybackButtonGraphics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackButtonGraphics.swift; sourceTree = "<group>"; };
-		096FE1A330A7BCB3003094D9 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
-		096FE1A430A7BCB3003094D9 /* SpeedPickerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedPickerViewController.swift; sourceTree = "<group>"; };
-		096FE1A530A7BCB3003094D9 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
-		096FE1A730A7BCB3003094D9 /* project.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = project.yml; sourceTree = "<group>"; };
-		096FE1A830A7BCB3003094D9 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
-		096FE1AA30A7BCB3003094D9 /* AppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppDelegate.h; sourceTree = "<group>"; };
-		096FE1AB30A7BCB3003094D9 /* AppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AppDelegate.m; sourceTree = "<group>"; };
-		096FE1AC30A7BCB3003094D9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		096FE1AD30A7BCB3003094D9 /* ConnectButton.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ConnectButton.h; sourceTree = "<group>"; };
-		096FE1AE30A7BCB3003094D9 /* ConnectButton.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ConnectButton.m; sourceTree = "<group>"; };
-		096FE1AF30A7BCB3003094D9 /* ConnectView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ConnectView.h; sourceTree = "<group>"; };
-		096FE1B030A7BCB3003094D9 /* ConnectView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ConnectView.m; sourceTree = "<group>"; };
-		096FE1B130A7BCB3003094D9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		096FE1B230A7BCB3003094D9 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		096FE1B430A7BCB3003094D9 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
-		096FE1B530A7BCB3003094D9 /* SceneDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SceneDelegate.h; sourceTree = "<group>"; };
-		096FE1B630A7BCB3003094D9 /* SceneDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SceneDelegate.m; sourceTree = "<group>"; };
-		096FE1B730A7BCB3003094D9 /* ViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ViewController.h; sourceTree = "<group>"; };
-		096FE1B830A7BCB3003094D9 /* ViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ViewController.m; sourceTree = "<group>"; };
-		096FE1BA30A7BCB3003094D9 /* project.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = project.yml; sourceTree = "<group>"; };
-		096FE1BB30A7BCB3003094D9 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
-		096FE1BD30A7BCB3003094D9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		096FE1BE30A7BCB3003094D9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		096FE1BF30A7BCB3003094D9 /* ConnectButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectButton.swift; sourceTree = "<group>"; };
-		096FE1C030A7BCB3003094D9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		096FE1C130A7BCB3003094D9 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		096FE1C330A7BCB3003094D9 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
-		096FE1C430A7BCB3003094D9 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
-		096FE1C630A7BCB3003094D9 /* project.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = project.yml; sourceTree = "<group>"; };
-		096FE1C730A7BCB3003094D9 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
-		096FE1C930A7BCB3003094D9 /* .ruby-version */ = {isa = PBXFileReference; lastKnownFileType = text; path = ".ruby-version"; sourceTree = "<group>"; };
-		096FE1CA30A7BCB3003094D9 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
-		096FE1CB30A7BCB3003094D9 /* spotify_token_swap.rb */ = {isa = PBXFileReference; lastKnownFileType = text.script.ruby; path = spotify_token_swap.rb; sourceTree = "<group>"; };
-		096FE1CD30A7BCB3003094D9 /* SPTAppRemoteCallback.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemoteCallback.html; sourceTree = "<group>"; };
-		096FE1CF30A7BCB3003094D9 /* SPTAppRemote.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemote.html; sourceTree = "<group>"; };
-		096FE1D030A7BCB3003094D9 /* SPTAppRemoteConnectionParams.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemoteConnectionParams.html; sourceTree = "<group>"; };
-		096FE1D130A7BCB3003094D9 /* SPTConfiguration.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTConfiguration.html; sourceTree = "<group>"; };
-		096FE1D230A7BCB3003094D9 /* SPTError.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTError.html; sourceTree = "<group>"; };
-		096FE1D330A7BCB3003094D9 /* SPTSession.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTSession.html; sourceTree = "<group>"; };
-		096FE1D430A7BCB3003094D9 /* SPTSessionManager.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTSessionManager.html; sourceTree = "<group>"; };
-		096FE1D630A7BCB3003094D9 /* SPTAppRemoteConnectionParamsImageFormat.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemoteConnectionParamsImageFormat.html; sourceTree = "<group>"; };
-		096FE1D730A7BCB3003094D9 /* SPTAppRemoteErrorCode.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemoteErrorCode.html; sourceTree = "<group>"; };
-		096FE1D830A7BCB3003094D9 /* SPTAppRemoteLogLevel.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemoteLogLevel.html; sourceTree = "<group>"; };
-		096FE1D930A7BCB3003094D9 /* SPTAppRemotePlaybackOptionsRepeatMode.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemotePlaybackOptionsRepeatMode.html; sourceTree = "<group>"; };
-		096FE1DA30A7BCB3003094D9 /* SPTAuthorizationOptions.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAuthorizationOptions.html; sourceTree = "<group>"; };
-		096FE1DB30A7BCB3003094D9 /* SPTErrorCode.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTErrorCode.html; sourceTree = "<group>"; };
-		096FE1DC30A7BCB3003094D9 /* SPTScope.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTScope.html; sourceTree = "<group>"; };
-		096FE1DE30A7BCB3003094D9 /* _index.scss */ = {isa = PBXFileReference; lastKnownFileType = text; path = _index.scss; sourceTree = "<group>"; };
-		096FE1DF30A7BCB3003094D9 /* _layout.scss */ = {isa = PBXFileReference; lastKnownFileType = text; path = _layout.scss; sourceTree = "<group>"; };
-		096FE1E030A7BCB3003094D9 /* _normalize.scss */ = {isa = PBXFileReference; lastKnownFileType = text; path = _normalize.scss; sourceTree = "<group>"; };
-		096FE1E130A7BCB3003094D9 /* _object.scss */ = {isa = PBXFileReference; lastKnownFileType = text; path = _object.scss; sourceTree = "<group>"; };
-		096FE1E230A7BCB3003094D9 /* _print.scss */ = {isa = PBXFileReference; lastKnownFileType = text; path = _print.scss; sourceTree = "<group>"; };
-		096FE1E330A7BCB3003094D9 /* _variables.scss */ = {isa = PBXFileReference; lastKnownFileType = text; path = _variables.scss; sourceTree = "<group>"; };
-		096FE1E430A7BCB3003094D9 /* _xcode.scss */ = {isa = PBXFileReference; lastKnownFileType = text; path = _xcode.scss; sourceTree = "<group>"; };
-		096FE1E530A7BCB3003094D9 /* style.scss */ = {isa = PBXFileReference; lastKnownFileType = text; path = style.scss; sourceTree = "<group>"; };
-		096FE1E730A7BCB3003094D9 /* style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = style.css; sourceTree = "<group>"; };
-		096FE1E930A7BCB3003094D9 /* button_bar_background.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = button_bar_background.png; sourceTree = "<group>"; };
-		096FE1EA30A7BCB3003094D9 /* disclosure.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = disclosure.png; sourceTree = "<group>"; };
-		096FE1EB30A7BCB3003094D9 /* disclosure_open.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = disclosure_open.png; sourceTree = "<group>"; };
-		096FE1EC30A7BCB3003094D9 /* library_background.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = library_background.png; sourceTree = "<group>"; };
-		096FE1ED30A7BCB3003094D9 /* title_background.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = title_background.png; sourceTree = "<group>"; };
-		096FE1EF30A7BCB3003094D9 /* script.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = script.js; sourceTree = "<group>"; };
-		096FE1F130A7BCB3003094D9 /* SPTAppRemoteAlbum.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemoteAlbum.html; sourceTree = "<group>"; };
-		096FE1F230A7BCB3003094D9 /* SPTAppRemoteArtist.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemoteArtist.html; sourceTree = "<group>"; };
-		096FE1F330A7BCB3003094D9 /* SPTAppRemoteConnectivityAPI.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemoteConnectivityAPI.html; sourceTree = "<group>"; };
-		096FE1F430A7BCB3003094D9 /* SPTAppRemoteConnectivityAPIDelegate.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemoteConnectivityAPIDelegate.html; sourceTree = "<group>"; };
-		096FE1F530A7BCB3003094D9 /* SPTAppRemoteConnectivityState.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemoteConnectivityState.html; sourceTree = "<group>"; };
-		096FE1F630A7BCB3003094D9 /* SPTAppRemoteContentAPI.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemoteContentAPI.html; sourceTree = "<group>"; };
-		096FE1F730A7BCB3003094D9 /* SPTAppRemoteContentItem.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemoteContentItem.html; sourceTree = "<group>"; };
-		096FE1F830A7BCB3003094D9 /* SPTAppRemoteCrossfadeState.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemoteCrossfadeState.html; sourceTree = "<group>"; };
-		096FE1F930A7BCB3003094D9 /* SPTAppRemoteDelegate.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemoteDelegate.html; sourceTree = "<group>"; };
-		096FE1FA30A7BCB3003094D9 /* SPTAppRemoteImageAPI.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemoteImageAPI.html; sourceTree = "<group>"; };
-		096FE1FB30A7BCB3003094D9 /* SPTAppRemoteImageRepresentable.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemoteImageRepresentable.html; sourceTree = "<group>"; };
-		096FE1FC30A7BCB3003094D9 /* SPTAppRemoteLibraryState.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemoteLibraryState.html; sourceTree = "<group>"; };
-		096FE1FD30A7BCB3003094D9 /* SPTAppRemotePlaybackOptions.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemotePlaybackOptions.html; sourceTree = "<group>"; };
-		096FE1FE30A7BCB3003094D9 /* SPTAppRemotePlaybackRestrictions.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemotePlaybackRestrictions.html; sourceTree = "<group>"; };
-		096FE1FF30A7BCB3003094D9 /* SPTAppRemotePlayerAPI.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemotePlayerAPI.html; sourceTree = "<group>"; };
-		096FE20030A7BCB3003094D9 /* SPTAppRemotePlayerState.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemotePlayerState.html; sourceTree = "<group>"; };
-		096FE20130A7BCB3003094D9 /* SPTAppRemotePlayerStateDelegate.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemotePlayerStateDelegate.html; sourceTree = "<group>"; };
-		096FE20230A7BCB3003094D9 /* SPTAppRemotePodcastPlaybackSpeed.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemotePodcastPlaybackSpeed.html; sourceTree = "<group>"; };
-		096FE20330A7BCB3003094D9 /* SPTAppRemoteTrack.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemoteTrack.html; sourceTree = "<group>"; };
-		096FE20430A7BCB3003094D9 /* SPTAppRemoteUserAPI.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemoteUserAPI.html; sourceTree = "<group>"; };
-		096FE20530A7BCB3003094D9 /* SPTAppRemoteUserAPIDelegate.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemoteUserAPIDelegate.html; sourceTree = "<group>"; };
-		096FE20630A7BCB3003094D9 /* SPTAppRemoteUserCapabilities.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTAppRemoteUserCapabilities.html; sourceTree = "<group>"; };
-		096FE20730A7BCB3003094D9 /* SPTSessionManagerDelegate.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = SPTSessionManagerDelegate.html; sourceTree = "<group>"; };
-		096FE20930A7BCB3003094D9 /* hierarchy.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = hierarchy.html; sourceTree = "<group>"; };
-		096FE20A30A7BCB3003094D9 /* index.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = index.html; sourceTree = "<group>"; };
-		096FE20C30A7BCB3003094D9 /* auth.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = auth.md; sourceTree = "<group>"; };
-		096FE20E30A7BCB3003094D9 /* import_sdk.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = import_sdk.png; sourceTree = "<group>"; };
-		096FE20F30A7BCB3003094D9 /* info_plist.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = info_plist.png; sourceTree = "<group>"; };
-		096FE21030A7BCB3003094D9 /* xcframework-import.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "xcframework-import.png"; sourceTree = "<group>"; };
-		096FE21230A7BCB3003094D9 /* MPMessagePack-LICENSE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "MPMessagePack-LICENSE.md"; sourceTree = "<group>"; };
-		096FE21430A7BCB3003094D9 /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitignore; sourceTree = "<group>"; };
-		096FE21530A7BCB3003094D9 /* catalog-info.yaml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = "catalog-info.yaml"; sourceTree = "<group>"; };
-		096FE21630A7BCB3003094D9 /* CHANGELOG.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CHANGELOG.md; sourceTree = "<group>"; };
-		096FE21730A7BCB3003094D9 /* Package.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Package.swift; sourceTree = "<group>"; };
-		096FE21830A7BCB3003094D9 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
-		096FE21930A7BCB3003094D9 /* SpotifyiOS.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = SpotifyiOS.xcframework; sourceTree = "<group>"; };
+		09BE1FE730C3A01E00DEB47B /* SpotifyiOS.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = SpotifyiOS.xcframework; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -176,25 +61,20 @@
 /* Begin PBXFrameworksBuildPhase section */
 		000000000000000130000000 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 				09D4258230C0446B0099B877 /* GoogleMobileAds in Frameworks */,
+				09BE1FE830C3A01E00DEB47B /* SpotifyiOS.xcframework in Frameworks */,
 				000000000000000300000001 /* FirebaseCore in Frameworks */,
 				000000000000000300000002 /* FirebaseAuth in Frameworks */,
 				000000000000000300000003 /* FirebaseStorage in Frameworks */,
 				000000000000000300000004 /* FirebaseAnalytics in Frameworks */,
 				000000000000000300000005 /* FirebaseRemoteConfig in Frameworks */,
-				096FE21B30A7BEEB003094D9 /* SpotifyiOS.xcframework in Frameworks */,
-				09D4236230C03B420099B877 /* GoogleMobileAds in Frameworks */,
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		000000000000000230000000 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
@@ -204,15 +84,8 @@
 			children = (
 				000000000000000000000010 /* rewind poc */,
 				000000000000000000000011 /* rewind pocTests */,
-<<<<<<< HEAD
-				096FE19030A70370003094D9 /* Frameworks */,
-				096FE21A30A7BCB3003094D9 /* ios-sdk-5.0.1 */,
-=======
 				09D4258030C0446B0099B877 /* Frameworks */,
->>>>>>> main
 				000000000000000000000020 /* Products */,
-				096FE19330A7B8EE003094D9 /* rewind-Bridging-Header.h */,
-				19C413A7891B226EB2E42447 /* Pods */,
 			);
 			sourceTree = "<group>";
 		};
@@ -225,297 +98,14 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-<<<<<<< HEAD
-		096FE19030A70370003094D9 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				096FE21930A7BCB3003094D9 /* SpotifyiOS.xcframework */,
-=======
 		09D4258030C0446B0099B877 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
->>>>>>> main
+				09BE1FE730C3A01E00DEB47B /* SpotifyiOS.xcframework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
-<<<<<<< HEAD
-		096FE1A630A7BCB3003094D9 /* NowPlayingView */ = {
-			isa = PBXGroup;
-			children = (
-				096FE19630A7BCB3003094D9 /* AppDelegate.swift */,
-				096FE19730A7BCB3003094D9 /* Assets.xcassets */,
-				096FE19830A7BCB3003094D9 /* ConnectionStatusIndicatorView.swift */,
-				096FE19930A7BCB3003094D9 /* ContentCollectionViewController.swift */,
-				096FE19A30A7BCB3003094D9 /* ContentItemCell.swift */,
-				096FE19B30A7BCB3003094D9 /* host.entitlements */,
-				096FE19C30A7BCB3003094D9 /* Info.plist */,
-				096FE19E30A7BCB3003094D9 /* LaunchScreen.storyboard */,
-				096FE1A030A7BCB3003094D9 /* Main.storyboard */,
-				096FE1A130A7BCB3003094D9 /* My-Extensions.swift */,
-				096FE1A230A7BCB3003094D9 /* PlaybackButtonGraphics.swift */,
-				096FE1A330A7BCB3003094D9 /* SceneDelegate.swift */,
-				096FE1A430A7BCB3003094D9 /* SpeedPickerViewController.swift */,
-				096FE1A530A7BCB3003094D9 /* ViewController.swift */,
-			);
-			path = NowPlayingView;
-			sourceTree = "<group>";
-		};
-		096FE1A930A7BCB3003094D9 /* NowPlayingView */ = {
-			isa = PBXGroup;
-			children = (
-				096FE1A630A7BCB3003094D9 /* NowPlayingView */,
-				096FE1A730A7BCB3003094D9 /* project.yml */,
-				096FE1A830A7BCB3003094D9 /* README.md */,
-			);
-			path = NowPlayingView;
-			sourceTree = "<group>";
-		};
-		096FE1B930A7BCB3003094D9 /* SPTLoginSampleAppObjc */ = {
-			isa = PBXGroup;
-			children = (
-				096FE1AA30A7BCB3003094D9 /* AppDelegate.h */,
-				096FE1AB30A7BCB3003094D9 /* AppDelegate.m */,
-				096FE1AC30A7BCB3003094D9 /* Assets.xcassets */,
-				096FE1AD30A7BCB3003094D9 /* ConnectButton.h */,
-				096FE1AE30A7BCB3003094D9 /* ConnectButton.m */,
-				096FE1AF30A7BCB3003094D9 /* ConnectView.h */,
-				096FE1B030A7BCB3003094D9 /* ConnectView.m */,
-				096FE1B130A7BCB3003094D9 /* Info.plist */,
-				096FE1B330A7BCB3003094D9 /* LaunchScreen.storyboard */,
-				096FE1B430A7BCB3003094D9 /* main.m */,
-				096FE1B530A7BCB3003094D9 /* SceneDelegate.h */,
-				096FE1B630A7BCB3003094D9 /* SceneDelegate.m */,
-				096FE1B730A7BCB3003094D9 /* ViewController.h */,
-				096FE1B830A7BCB3003094D9 /* ViewController.m */,
-			);
-			path = SPTLoginSampleAppObjc;
-			sourceTree = "<group>";
-		};
-		096FE1BC30A7BCB3003094D9 /* SPTLoginSampleAppObjc */ = {
-			isa = PBXGroup;
-			children = (
-				096FE1B930A7BCB3003094D9 /* SPTLoginSampleAppObjc */,
-				096FE1BA30A7BCB3003094D9 /* project.yml */,
-				096FE1BB30A7BCB3003094D9 /* README.md */,
-			);
-			path = SPTLoginSampleAppObjc;
-			sourceTree = "<group>";
-		};
-		096FE1C530A7BCB3003094D9 /* SPTLoginSampleAppSwift */ = {
-			isa = PBXGroup;
-			children = (
-				096FE1BD30A7BCB3003094D9 /* AppDelegate.swift */,
-				096FE1BE30A7BCB3003094D9 /* Assets.xcassets */,
-				096FE1BF30A7BCB3003094D9 /* ConnectButton.swift */,
-				096FE1C030A7BCB3003094D9 /* Info.plist */,
-				096FE1C230A7BCB3003094D9 /* LaunchScreen.storyboard */,
-				096FE1C330A7BCB3003094D9 /* SceneDelegate.swift */,
-				096FE1C430A7BCB3003094D9 /* ViewController.swift */,
-			);
-			path = SPTLoginSampleAppSwift;
-			sourceTree = "<group>";
-		};
-		096FE1C830A7BCB3003094D9 /* SPTLoginSampleAppSwift */ = {
-			isa = PBXGroup;
-			children = (
-				096FE1C530A7BCB3003094D9 /* SPTLoginSampleAppSwift */,
-				096FE1C630A7BCB3003094D9 /* project.yml */,
-				096FE1C730A7BCB3003094D9 /* README.md */,
-			);
-			path = SPTLoginSampleAppSwift;
-			sourceTree = "<group>";
-		};
-		096FE1CC30A7BCB3003094D9 /* DemoProjects */ = {
-			isa = PBXGroup;
-			children = (
-				096FE1A930A7BCB3003094D9 /* NowPlayingView */,
-				096FE1BC30A7BCB3003094D9 /* SPTLoginSampleAppObjc */,
-				096FE1C830A7BCB3003094D9 /* SPTLoginSampleAppSwift */,
-				096FE1C930A7BCB3003094D9 /* .ruby-version */,
-				096FE1CA30A7BCB3003094D9 /* README.md */,
-				096FE1CB30A7BCB3003094D9 /* spotify_token_swap.rb */,
-			);
-			path = DemoProjects;
-			sourceTree = "<group>";
-		};
-		096FE1CE30A7BCB3003094D9 /* Blocks */ = {
-			isa = PBXGroup;
-			children = (
-				096FE1CD30A7BCB3003094D9 /* SPTAppRemoteCallback.html */,
-			);
-			path = Blocks;
-			sourceTree = "<group>";
-		};
-		096FE1D530A7BCB3003094D9 /* Classes */ = {
-			isa = PBXGroup;
-			children = (
-				096FE1CF30A7BCB3003094D9 /* SPTAppRemote.html */,
-				096FE1D030A7BCB3003094D9 /* SPTAppRemoteConnectionParams.html */,
-				096FE1D130A7BCB3003094D9 /* SPTConfiguration.html */,
-				096FE1D230A7BCB3003094D9 /* SPTError.html */,
-				096FE1D330A7BCB3003094D9 /* SPTSession.html */,
-				096FE1D430A7BCB3003094D9 /* SPTSessionManager.html */,
-			);
-			path = Classes;
-			sourceTree = "<group>";
-		};
-		096FE1DD30A7BCB3003094D9 /* Constants */ = {
-			isa = PBXGroup;
-			children = (
-				096FE1D630A7BCB3003094D9 /* SPTAppRemoteConnectionParamsImageFormat.html */,
-				096FE1D730A7BCB3003094D9 /* SPTAppRemoteErrorCode.html */,
-				096FE1D830A7BCB3003094D9 /* SPTAppRemoteLogLevel.html */,
-				096FE1D930A7BCB3003094D9 /* SPTAppRemotePlaybackOptionsRepeatMode.html */,
-				096FE1DA30A7BCB3003094D9 /* SPTAuthorizationOptions.html */,
-				096FE1DB30A7BCB3003094D9 /* SPTErrorCode.html */,
-				096FE1DC30A7BCB3003094D9 /* SPTScope.html */,
-			);
-			path = Constants;
-			sourceTree = "<group>";
-		};
-		096FE1E630A7BCB3003094D9 /* scss */ = {
-			isa = PBXGroup;
-			children = (
-				096FE1DE30A7BCB3003094D9 /* _index.scss */,
-				096FE1DF30A7BCB3003094D9 /* _layout.scss */,
-				096FE1E030A7BCB3003094D9 /* _normalize.scss */,
-				096FE1E130A7BCB3003094D9 /* _object.scss */,
-				096FE1E230A7BCB3003094D9 /* _print.scss */,
-				096FE1E330A7BCB3003094D9 /* _variables.scss */,
-				096FE1E430A7BCB3003094D9 /* _xcode.scss */,
-				096FE1E530A7BCB3003094D9 /* style.scss */,
-			);
-			path = scss;
-			sourceTree = "<group>";
-		};
-		096FE1E830A7BCB3003094D9 /* css */ = {
-			isa = PBXGroup;
-			children = (
-				096FE1E630A7BCB3003094D9 /* scss */,
-				096FE1E730A7BCB3003094D9 /* style.css */,
-			);
-			path = css;
-			sourceTree = "<group>";
-		};
-		096FE1EE30A7BCB3003094D9 /* img */ = {
-			isa = PBXGroup;
-			children = (
-				096FE1E930A7BCB3003094D9 /* button_bar_background.png */,
-				096FE1EA30A7BCB3003094D9 /* disclosure.png */,
-				096FE1EB30A7BCB3003094D9 /* disclosure_open.png */,
-				096FE1EC30A7BCB3003094D9 /* library_background.png */,
-				096FE1ED30A7BCB3003094D9 /* title_background.png */,
-			);
-			path = img;
-			sourceTree = "<group>";
-		};
-		096FE1F030A7BCB3003094D9 /* js */ = {
-			isa = PBXGroup;
-			children = (
-				096FE1EF30A7BCB3003094D9 /* script.js */,
-			);
-			path = js;
-			sourceTree = "<group>";
-		};
-		096FE20830A7BCB3003094D9 /* Protocols */ = {
-			isa = PBXGroup;
-			children = (
-				096FE1F130A7BCB3003094D9 /* SPTAppRemoteAlbum.html */,
-				096FE1F230A7BCB3003094D9 /* SPTAppRemoteArtist.html */,
-				096FE1F330A7BCB3003094D9 /* SPTAppRemoteConnectivityAPI.html */,
-				096FE1F430A7BCB3003094D9 /* SPTAppRemoteConnectivityAPIDelegate.html */,
-				096FE1F530A7BCB3003094D9 /* SPTAppRemoteConnectivityState.html */,
-				096FE1F630A7BCB3003094D9 /* SPTAppRemoteContentAPI.html */,
-				096FE1F730A7BCB3003094D9 /* SPTAppRemoteContentItem.html */,
-				096FE1F830A7BCB3003094D9 /* SPTAppRemoteCrossfadeState.html */,
-				096FE1F930A7BCB3003094D9 /* SPTAppRemoteDelegate.html */,
-				096FE1FA30A7BCB3003094D9 /* SPTAppRemoteImageAPI.html */,
-				096FE1FB30A7BCB3003094D9 /* SPTAppRemoteImageRepresentable.html */,
-				096FE1FC30A7BCB3003094D9 /* SPTAppRemoteLibraryState.html */,
-				096FE1FD30A7BCB3003094D9 /* SPTAppRemotePlaybackOptions.html */,
-				096FE1FE30A7BCB3003094D9 /* SPTAppRemotePlaybackRestrictions.html */,
-				096FE1FF30A7BCB3003094D9 /* SPTAppRemotePlayerAPI.html */,
-				096FE20030A7BCB3003094D9 /* SPTAppRemotePlayerState.html */,
-				096FE20130A7BCB3003094D9 /* SPTAppRemotePlayerStateDelegate.html */,
-				096FE20230A7BCB3003094D9 /* SPTAppRemotePodcastPlaybackSpeed.html */,
-				096FE20330A7BCB3003094D9 /* SPTAppRemoteTrack.html */,
-				096FE20430A7BCB3003094D9 /* SPTAppRemoteUserAPI.html */,
-				096FE20530A7BCB3003094D9 /* SPTAppRemoteUserAPIDelegate.html */,
-				096FE20630A7BCB3003094D9 /* SPTAppRemoteUserCapabilities.html */,
-				096FE20730A7BCB3003094D9 /* SPTSessionManagerDelegate.html */,
-			);
-			path = Protocols;
-			sourceTree = "<group>";
-		};
-		096FE20B30A7BCB3003094D9 /* html */ = {
-			isa = PBXGroup;
-			children = (
-				096FE1CE30A7BCB3003094D9 /* Blocks */,
-				096FE1D530A7BCB3003094D9 /* Classes */,
-				096FE1DD30A7BCB3003094D9 /* Constants */,
-				096FE1E830A7BCB3003094D9 /* css */,
-				096FE1EE30A7BCB3003094D9 /* img */,
-				096FE1F030A7BCB3003094D9 /* js */,
-				096FE20830A7BCB3003094D9 /* Protocols */,
-				096FE20930A7BCB3003094D9 /* hierarchy.html */,
-				096FE20A30A7BCB3003094D9 /* index.html */,
-			);
-			path = html;
-			sourceTree = "<group>";
-		};
-		096FE20D30A7BCB3003094D9 /* docs */ = {
-			isa = PBXGroup;
-			children = (
-				096FE20B30A7BCB3003094D9 /* html */,
-				096FE20C30A7BCB3003094D9 /* auth.md */,
-			);
-			path = docs;
-			sourceTree = "<group>";
-		};
-		096FE21130A7BCB3003094D9 /* img */ = {
-			isa = PBXGroup;
-			children = (
-				096FE20E30A7BCB3003094D9 /* import_sdk.png */,
-				096FE20F30A7BCB3003094D9 /* info_plist.png */,
-				096FE21030A7BCB3003094D9 /* xcframework-import.png */,
-			);
-			path = img;
-			sourceTree = "<group>";
-		};
-		096FE21330A7BCB3003094D9 /* Licenses */ = {
-			isa = PBXGroup;
-			children = (
-				096FE21230A7BCB3003094D9 /* MPMessagePack-LICENSE.md */,
-			);
-			path = Licenses;
-			sourceTree = "<group>";
-		};
-		096FE21A30A7BCB3003094D9 /* ios-sdk-5.0.1 */ = {
-			isa = PBXGroup;
-			children = (
-				096FE1CC30A7BCB3003094D9 /* DemoProjects */,
-				096FE20D30A7BCB3003094D9 /* docs */,
-				096FE21130A7BCB3003094D9 /* img */,
-				096FE21330A7BCB3003094D9 /* Licenses */,
-				096FE21430A7BCB3003094D9 /* .gitignore */,
-				096FE21530A7BCB3003094D9 /* catalog-info.yaml */,
-				096FE21630A7BCB3003094D9 /* CHANGELOG.md */,
-				096FE21730A7BCB3003094D9 /* Package.swift */,
-				096FE21830A7BCB3003094D9 /* README.md */,
-			);
-			path = "ios-sdk-5.0.1";
-			sourceTree = "<group>";
-		};
-		19C413A7891B226EB2E42447 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = Pods;
-			sourceTree = "<group>";
-		};
-=======
->>>>>>> main
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -526,11 +116,9 @@
 				000000000000000120000000 /* Sources */,
 				000000000000000130000000 /* Frameworks */,
 				000000000000000140000000 /* Resources */,
-				096FE21D30A7BEEB003094D9 /* Embed Frameworks */,
+				09BE1FEA30C3A01E00DEB47B /* Embed Frameworks */,
 			);
 			buildRules = (
-			);
-			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
 				000000000000000000000010 /* rewind poc */,
@@ -542,11 +130,7 @@
 				000000000000000310000003 /* FirebaseStorage */,
 				000000000000000310000004 /* FirebaseAnalytics */,
 				000000000000000310000005 /* FirebaseRemoteConfig */,
-<<<<<<< HEAD
-				09D4236130C03B420099B877 /* GoogleMobileAds */,
-=======
 				09D4258130C0446B0099B877 /* GoogleMobileAds */,
->>>>>>> main
 			);
 			productName = MyApp;
 			productReference = 000000000000000000000120 /* rewind poc.app */;
@@ -603,13 +187,9 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				000000000000000320000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
-<<<<<<< HEAD
-				09D4219A30C02FBF0099B877 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
-=======
 				09D4257F30C0441D0099B877 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
->>>>>>> main
 			);
-			preferredProjectObjectVersion = 77;
+			preferredProjectObjectVersion = 90;
 			productRefGroup = 000000000000000000000020 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -623,34 +203,26 @@
 /* Begin PBXResourcesBuildPhase section */
 		000000000000000140000000 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		000000000000000240000000 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		000000000000000120000000 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		000000000000000220000000 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
@@ -662,43 +234,8 @@
 		};
 /* End PBXTargetDependency section */
 
-/* Begin PBXVariantGroup section */
-		096FE19E30A7BCB3003094D9 /* LaunchScreen.storyboard */ = {
-			isa = PBXVariantGroup;
-			children = (
-				096FE19D30A7BCB3003094D9 /* Base */,
-			);
-			name = LaunchScreen.storyboard;
-			sourceTree = "<group>";
-		};
-		096FE1A030A7BCB3003094D9 /* Main.storyboard */ = {
-			isa = PBXVariantGroup;
-			children = (
-				096FE19F30A7BCB3003094D9 /* Base */,
-			);
-			name = Main.storyboard;
-			sourceTree = "<group>";
-		};
-		096FE1B330A7BCB3003094D9 /* LaunchScreen.storyboard */ = {
-			isa = PBXVariantGroup;
-			children = (
-				096FE1B230A7BCB3003094D9 /* Base */,
-			);
-			name = LaunchScreen.storyboard;
-			sourceTree = "<group>";
-		};
-		096FE1C230A7BCB3003094D9 /* LaunchScreen.storyboard */ = {
-			isa = PBXVariantGroup;
-			children = (
-				096FE1C130A7BCB3003094D9 /* Base */,
-			);
-			name = LaunchScreen.storyboard;
-			sourceTree = "<group>";
-		};
-/* End PBXVariantGroup section */
-
 /* Begin XCBuildConfiguration section */
-		000000000000000011000000 /* Debug */ = {
+		000000000000000011000000 /* Debug configuration for PBXProject "rewind poc" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -769,7 +306,7 @@
 			};
 			name = Debug;
 		};
-		000000000000000012000000 /* Release */ = {
+		000000000000000012000000 /* Release configuration for PBXProject "rewind poc" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -832,14 +369,10 @@
 			};
 			name = Release;
 		};
-		000000000000000111000000 /* Debug */ = {
+		000000000000000111000000 /* Debug configuration for PBXNativeTarget "rewind poc" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-<<<<<<< HEAD
-				CODE_SIGN_IDENTITY = "Apple Development";
-=======
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
->>>>>>> main
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 6X4CQCK827;
@@ -866,13 +399,8 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MARKETING_VERSION = 1.0;
-<<<<<<< HEAD
-				"OTHER_LDFLAGS[arch=*]" = "-ObjC";
-=======
->>>>>>> main
 				PRODUCT_BUNDLE_IDENTIFIER = com.kevin.rewindpoc;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -880,21 +408,16 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				"SWIFT_OBJC_BRIDGING_HEADER[arch=*]" = "rewind-Bridging-Header.h";
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2,7";
 			};
 			name = Debug;
 		};
-		000000000000000112000000 /* Release */ = {
+		000000000000000112000000 /* Release configuration for PBXNativeTarget "rewind poc" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-<<<<<<< HEAD
-				CODE_SIGN_IDENTITY = "Apple Development";
-=======
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
->>>>>>> main
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 6X4CQCK827;
@@ -921,13 +444,8 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MARKETING_VERSION = 1.0;
-<<<<<<< HEAD
-				"OTHER_LDFLAGS[arch=*]" = "-ObjC";
-=======
->>>>>>> main
 				PRODUCT_BUNDLE_IDENTIFIER = com.kevin.rewindpoc;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -935,14 +453,13 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				"SWIFT_OBJC_BRIDGING_HEADER[arch=*]" = "rewind-Bridging-Header.h";
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2,7";
 			};
 			name = Release;
 		};
-		000000000000000211000000 /* Debug */ = {
+		000000000000000211000000 /* Debug configuration for PBXNativeTarget "rewind pocTests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -966,7 +483,7 @@
 			};
 			name = Debug;
 		};
-		000000000000000212000000 /* Release */ = {
+		000000000000000212000000 /* Release configuration for PBXNativeTarget "rewind pocTests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -996,28 +513,25 @@
 		000000000000000010000000 /* Build configuration list for PBXProject "rewind poc" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				000000000000000011000000 /* Debug */,
-				000000000000000012000000 /* Release */,
+				000000000000000011000000 /* Debug configuration for PBXProject "rewind poc" */,
+				000000000000000012000000 /* Release configuration for PBXProject "rewind poc" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		000000000000000110000000 /* Build configuration list for PBXNativeTarget "rewind poc" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				000000000000000111000000 /* Debug */,
-				000000000000000112000000 /* Release */,
+				000000000000000111000000 /* Debug configuration for PBXNativeTarget "rewind poc" */,
+				000000000000000112000000 /* Release configuration for PBXNativeTarget "rewind poc" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		000000000000000210000000 /* Build configuration list for PBXNativeTarget "rewind pocTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				000000000000000211000000 /* Debug */,
-				000000000000000212000000 /* Release */,
+				000000000000000211000000 /* Debug configuration for PBXNativeTarget "rewind pocTests" */,
+				000000000000000212000000 /* Release configuration for PBXNativeTarget "rewind pocTests" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
@@ -1031,15 +545,9 @@
 				minimumVersion = 13.0.0;
 			};
 		};
-<<<<<<< HEAD
-		09D4219A30C02FBF0099B877 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
-=======
 		09D4257F30C0441D0099B877 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads";
->>>>>>> main
 			requirement = {
 				kind = upToNextMajorVersion;
 				minimumVersion = 13.13.0;
@@ -1073,15 +581,9 @@
 			package = 000000000000000320000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseRemoteConfig;
 		};
-<<<<<<< HEAD
-		09D4236130C03B420099B877 /* GoogleMobileAds */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 09D4219A30C02FBF0099B877 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
-=======
 		09D4258130C0446B0099B877 /* GoogleMobileAds */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 09D4257F30C0441D0099B877 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
->>>>>>> main
 			productName = GoogleMobileAds;
 		};
 /* End XCSwiftPackageProductDependency section */

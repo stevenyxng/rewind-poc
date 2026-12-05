@@ -106,14 +106,14 @@ struct SpotifyLibraryTests {
         #expect(Set(context.spotify.songs.map(\.id)) == ["s1", "s2"])
         #expect(context.spotify.songs.count == 2)
         #expect(Set(context.spotify.artists.map(\.id)) == ["a1", "guest", "albumArtist"])
-        #expect(MenuBuilder.items(for: .albums, context: context).contains {
+        #expect(MenuBuilder.items(for: .spotifyAlbums, context: context).contains {
             $0.title == "Album" && $0.action == .push(.spotifyAlbum("b1"))
         })
         let rows = MenuBuilder.items(for: .spotifyAlbum("b1"), context: context)
         #expect(rows.map(\.title) == ["Play All", "Song", "Album Only"])
         #expect(rows.first?.action == .playSpotify("spotify:album:b1"))
         #expect(rows.last?.action == .playSpotify("spotify:track:s2"))
-        #expect(MenuBuilder.items(for: .songs, context: context).contains { $0.title == "Album Only" })
+        #expect(MenuBuilder.items(for: .spotifySongs, context: context).contains { $0.title == "Album Only" })
         #expect(MenuBuilder.items(for: .spotifyArtist("guest"), context: context).first?.title == "Album Only")
         #expect(MenuBuilder.items(for: .spotifyArtist("albumArtist"), context: context).count == 2)
     }
@@ -156,21 +156,20 @@ struct SpotifyLibraryTests {
         #expect(library.playlistContents.isEmpty)
     }
 
-    @Test func settingsSwitchesBetweenConnectAndDisconnect() {
+    @Test func spotifyMenuSwitchesBetweenConnectAndLibraryControls() {
         var context = MenuContext()
-        var rows = MenuBuilder.items(for: .settings, context: context)
-        #expect(rows.contains { $0.title == "Connect to Spotify" && $0.action == .connectSpotify })
-        #expect(!rows.contains { $0.action == .refreshSpotify })
+        var rows = MenuBuilder.items(for: .spotify, context: context)
+        #expect(rows.map(\.action) == [.connectSpotify])
+
         context.spotifyLinked = true
-        rows = MenuBuilder.items(for: .settings, context: context)
-        #expect(rows.contains { $0.title == "Disconnect from Spotify" && $0.action == .disconnectSpotify })
-        #expect(rows.contains { $0.action == .refreshSpotify })
-        context.spotifyLinked = false
-        context.localTracks = [MenuNavigationTests.track("Local")]
-        for screen: Screen in [.songs, .artists, .albums, .playlists, .settings] {
-            #expect(!MenuBuilder.items(for: screen, context: context).contains { $0.action == .refreshSpotify })
-        }
-        #expect(MenuBuilder.items(for: .songs, context: context).contains { $0.title == "Local" })
+        context.spotifyState = .ready
+        rows = MenuBuilder.items(for: .spotify, context: context)
+        #expect(rows.map(\.title) == ["Songs", "Artists", "Albums", "Playlists",
+                                      "Refresh Spotify Library", "Disconnect from Spotify"])
+        #expect(rows.last?.action == .disconnectSpotify)
+        #expect(MenuBuilder.items(for: .settings, context: context).allSatisfy {
+            $0.action != .connectSpotify && $0.action != .disconnectSpotify && $0.action != .refreshSpotify
+        })
     }
 
     @Test func refreshesTokenOnceAfterUnauthorized() async throws {
@@ -294,15 +293,16 @@ struct SpotifyLibraryTests {
         context.localTracks = [MenuNavigationTests.track("Local")]
         context.spotify = SpotifyLibrarySnapshot(songs: [song], artists: [artist], playlists: [playlist])
         context.spotifyState = .ready
-        let songs = MenuBuilder.items(for: .songs, context: context)
-        #expect(songs.contains { $0.title == "Local" })
-        #expect(songs.first { $0.id == song.uri }?.action == .playSpotify(song.uri))
-        #expect(MenuBuilder.items(for: .artists, context: context).contains { $0.action == .push(.spotifyArtist("a1")) })
+        let localSongs = MenuBuilder.items(for: .songs, context: context)
+        #expect(localSongs.contains { $0.title == "Local" })
+        #expect(!localSongs.contains { $0.id == song.uri })
+        #expect(MenuBuilder.items(for: .spotifySongs, context: context).first { $0.id == song.uri }?.action == .playSpotify(song.uri))
+        #expect(MenuBuilder.items(for: .spotifyArtists, context: context).contains { $0.action == .push(.spotifyArtist("a1")) })
         #expect(MenuBuilder.items(for: .spotifyArtist("a1"), context: context).contains { $0.action == .playSpotify(song.uri) })
-        #expect(MenuBuilder.items(for: .playlists, context: context).first?.action == .push(.spotifyPlaylist(playlist.id)))
+        #expect(MenuBuilder.items(for: .spotifyPlaylists, context: context).first?.action == .push(.spotifyPlaylist(playlist.id)))
         let unavailableJSON = Self.song.dropLast() + #", "is_playable":false}"#
         let unavailable = try decoder.decode(SpotifyLibrarySong.self, from: Data(unavailableJSON.utf8))
         context.spotify.songs = [unavailable]
-        #expect(MenuBuilder.items(for: .songs, context: context).first { $0.id == song.uri }?.action == MenuAction.none)
+        #expect(MenuBuilder.items(for: .spotifySongs, context: context).first { $0.id == song.uri }?.action == MenuAction.none)
     }
 }
