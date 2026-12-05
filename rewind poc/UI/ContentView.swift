@@ -65,12 +65,62 @@ struct ContentView: View {
             Button("Search") { model.searchAppleMusic() }
             Button("Cancel", role: .cancel) {}
         }
-        .alert("Search Spotify", isPresented: $model.showingSpotifySearch) {
-            TextField("Songs, artists, albums", text: $model.spotifySearchText)
-                .autocorrectionDisabled()
-            Button("Search") { model.searchSpotify() }
-            Button("Cancel", role: .cancel) {}
+        .sheet(isPresented: $model.showingSpotifySearch) {
+            SpotifySearchPrompt(text: $model.spotifySearchText) {
+                model.searchSpotify()
+            }
         }
+    }
+}
+
+private struct SpotifySearchPrompt: View {
+    @Environment(\.dismiss) private var dismiss
+    @Binding var text: String
+    let search: () -> Void
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Text("Search Spotify")
+                .font(.headline)
+            HStack {
+                TextField("Songs, artists, albums", text: $text)
+                    .focused($isFocused)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                    .submitLabel(.search)
+                    .onSubmit { submit() }
+                if !text.isEmpty {
+                    Button {
+                        text = ""
+                        isFocused = true
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                    .accessibilityLabel("Clear search")
+                }
+            }
+            .padding(12)
+            .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
+
+            HStack {
+                Button("Cancel") { dismiss() }
+                Spacer()
+                Button("Search") { submit() }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+        }
+        .padding()
+        .presentationDetents([.height(190)])
+        .onAppear { isFocused = true }
+    }
+
+    private func submit() {
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        search()
+        dismiss()
     }
 }
 

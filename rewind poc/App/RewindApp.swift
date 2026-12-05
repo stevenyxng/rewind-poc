@@ -37,12 +37,20 @@ struct RewindApp: App {
                 finishSplashIfReady()
                 await model.start()
             }
+            .onOpenURL { url in
+                model.spotifyManager.handleCallback(url)
+            }
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
             case .active:
+                model.spotifyManager.setAppActive(true)
                 model.sceneBecameActive()
+                model.becameActive()
+            case .inactive:
+                model.spotifyManager.setAppActive(false)
             case .background:
+                model.spotifyManager.setAppActive(false)
                 model.sceneEnteredBackground()
             default: break
             }
@@ -68,4 +76,3 @@ extension Appearance {
         }
     }
 }
-

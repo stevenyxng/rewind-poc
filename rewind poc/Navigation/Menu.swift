@@ -50,6 +50,7 @@ nonisolated enum MenuAction: Equatable, Sendable {
     case searchSpotify
     case loadMoreSpotifySearch(SpotifySearchKind)
     case openSpotifyArtistSongs(String)
+    case loadMoreSpotifyArtistSongs(String)
     case openSpotifyArtistAlbums(String)
     case loadMoreSpotifyArtistAlbums(String)
     case openSpotifySearchAlbum(String)
@@ -166,7 +167,12 @@ nonisolated enum MenuBuilder {
                     MenuItem(id: "albums", title: "Albums", action: .openSpotifyArtistAlbums(id))]
 
         case .spotifySearchArtistSongs(let id):
-            return contentSongRows(c.spotifyArtistSongs[id], empty: "No top songs")
+            let contents = c.spotifyArtistSongs[id] ?? SpotifySearchContents(isLoading: true)
+            var rows = contentSongRows(contents, empty: "No songs")
+            if !contents.isLoading, contents.error == nil, contents.songs.count < contents.total {
+                rows.append(MenuItem(id: "more", title: "Show more songs", action: .loadMoreSpotifyArtistSongs(id)))
+            }
+            return rows
 
         case .spotifySearchArtistAlbums(let id):
             let contents = c.spotifyArtistAlbums[id] ?? SpotifySearchContents(isLoading: true)
@@ -480,6 +486,9 @@ nonisolated enum MenuBuilder {
     static func playbackRows(for screen: Screen, context: MenuContext) -> [(row: Int, song: ShuffleSong)] {
         let spotify = context.spotify.songs + context.spotify.albums.flatMap(\.songs)
             + context.spotifyPlaylistContents.values.flatMap(\.songs)
+            + context.spotifySearch.songs
+            + context.spotifyArtistSongs.values.flatMap(\.songs)
+            + context.spotifyAlbumSongs.values.flatMap(\.songs)
         return items(for: screen, context: context).enumerated().compactMap { row, item in
             switch item.action {
             case .play(let tracks, let index):

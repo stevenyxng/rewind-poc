@@ -32,7 +32,7 @@ struct NowPlayingView: View {
                     Text(verbatim: title)
                         .font(.system(size: 20, weight: .bold))
                         .foregroundStyle(theme.primary)
-                    Text(player.currentTrack?.artist ?? "")
+                    Text(verbatim: artist)
                         .font(.system(size: 15))
                         .foregroundStyle(theme.secondary)
                 }
@@ -167,4 +167,3 @@ private struct TimeBar: View {
             : String(format: "%d:%02d", s / 60, s % 60)
     }
 }
-

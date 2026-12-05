@@ -335,12 +335,16 @@ final class AppModel {
         case .refreshSpotify:
             Task { await spotifyManager.library.refresh() }
         case .searchSpotify:
+            spotifyManager.library.clearSearch()
+            spotifySearchText = ""
             showingSpotifySearch = true
         case .loadMoreSpotifySearch(let kind):
             Task { await spotifyManager.library.loadMoreSearch(kind) }
         case .openSpotifyArtistSongs(let id):
             navigator.push(.spotifySearchArtistSongs(id))
             Task { await spotifyManager.library.loadArtistSongs(id: id) }
+        case .loadMoreSpotifyArtistSongs(let id):
+            Task { await spotifyManager.library.loadArtistSongs(id: id, more: true) }
         case .openSpotifyArtistAlbums(let id):
             navigator.push(.spotifySearchArtistAlbums(id))
             Task { await spotifyManager.library.loadArtistAlbums(id: id) }

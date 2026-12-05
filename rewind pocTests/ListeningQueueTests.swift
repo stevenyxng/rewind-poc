@@ -89,4 +89,18 @@ struct ListeningQueueTests {
         #expect(rows.map(\.row) == [1, 2])
         #expect(rows.map(\.song) == [.spotify(song), .spotify(song)])
     }
+
+    @Test func spotifySearchTracksArePlayableWithoutEnteringSavedLibrary() {
+        let song = SpotifyLibrarySong(id: "search", name: "Search Result", uri: "spotify:track:search",
+                                      artists: [], is_playable: true, is_local: false)
+        var context = MenuContext()
+        context.spotifySearch.songs = [song]
+        context.spotifyArtistSongs["artist"] = SpotifySearchContents(songs: [song], total: 1)
+        context.spotifyAlbumSongs["album"] = SpotifySearchContents(songs: [song], total: 1)
+
+        #expect(context.spotify.songs.isEmpty)
+        #expect(MenuBuilder.playbackRows(for: .spotifySearchSongs, context: context).map(\.song) == [.spotify(song)])
+        #expect(MenuBuilder.playbackRows(for: .spotifySearchArtistSongs("artist"), context: context).map(\.song) == [.spotify(song)])
+        #expect(MenuBuilder.playbackRows(for: .spotifySearchAlbum("album"), context: context).map(\.song) == [.spotify(song)])
+    }
 }

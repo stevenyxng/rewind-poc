@@ -66,6 +66,15 @@ nonisolated struct SpotifySearchContents: Sendable {
     var error: String?
 }
 
+nonisolated private struct SpotifyArtistSongCursor: Sendable {
+    var albums: [SpotifyLibraryAlbum] = []
+    var albumOffset = 0
+    var albumTotal = Int.max
+    var albumIndex = 0
+    var trackOffset = 0
+    var isComplete = false
+}
+
 nonisolated struct SpotifySavedAlbum: Decodable, Sendable {
     let album: SpotifyLibraryAlbum?
 }
@@ -108,8 +117,6 @@ nonisolated struct SpotifySearchResponse: Decodable, Sendable {
     let artists: SpotifyPage<SpotifyLibraryArtist>?
     let albums: SpotifyPage<SpotifyLibraryAlbum>?
 }
-
-nonisolated struct SpotifyTopTracksResponse: Decodable, Sendable { let tracks: [SpotifyLibrarySong] }
 
 nonisolated struct SpotifySavedSong: Decodable, Sendable {
     let track: SpotifyLibrarySong?
@@ -244,12 +251,6 @@ final class SpotifyLibraryAPI {
         return try decode(SpotifySearchResponse.self, from: try await get(url))
     }
 
-    func fetchArtistTopSongs(id: String) async throws -> [SpotifyLibrarySong] {
-        try validateID(id)
-        let data = try await get(URL(string: "https://api.spotify.com/v1/artists/\(id)/top-tracks")!)
-        return try decode(SpotifyTopTracksResponse.self, from: data).tracks
-    }
-
     func fetchArtistAlbums(id: String, offset: Int) async throws -> SpotifyPage<SpotifyLibraryAlbum> {
         try validateID(id)
         let url = URL(string: "https://api.spotify.com/v1/artists/\(id)/albums?include_groups=album,single&limit=10&offset=\(offset)")!
@@ -338,6 +339,7 @@ final class SpotifyLibrary {
     private(set) var artistSongs: [String: SpotifySearchContents] = [:]
     private(set) var artistAlbums: [String: SpotifySearchContents] = [:]
     private(set) var albumSongs: [String: SpotifySearchContents] = [:]
+    @ObservationIgnored private var artistSongCursors: [String: SpotifyArtistSongCursor] = [:]
     @ObservationIgnored var onChange: (() -> Void)?
     @ObservationIgnored private let api: SpotifyLibraryAPI
 
@@ -352,6 +354,7 @@ final class SpotifyLibrary {
         artistSongs = [:]
         artistAlbums = [:]
         albumSongs = [:]
+        artistSongCursors = [:]
         state = .disconnected
         onChange?()
     }
@@ -373,6 +376,15 @@ final class SpotifyLibrary {
         } catch { searchResults.isLoading = false; searchResults.error = message(for: error) }
     }
 
+    func clearSearch() {
+        searchResults = SpotifySearchResults()
+        artistSongs = [:]
+        artistAlbums = [:]
+        albumSongs = [:]
+        artistSongCursors = [:]
+        onChange?()
+    }
+
     func loadMoreSearch(_ kind: SpotifySearchKind) async {
         guard !searchResults.isLoading, !searchResults.term.isEmpty else { return }
         searchResults.isLoading = true
@@ -388,11 +400,57 @@ final class SpotifyLibrary {
         } catch { searchResults.error = message(for: error) }
     }
 
-    func loadArtistSongs(id: String) async {
-        artistSongs[id] = SpotifySearchContents(isLoading: true)
+    func loadArtistSongs(id: String, more: Bool = false) async {
+        var contents = more ? (artistSongs[id] ?? SpotifySearchContents()) : SpotifySearchContents()
+        guard !contents.isLoading else { return }
+        contents.isLoading = true
+        artistSongs[id] = contents
+        var cursor = more ? (artistSongCursors[id] ?? SpotifyArtistSongCursor()) : SpotifyArtistSongCursor()
+        let targetCount = contents.songs.count + 10
         defer { onChange?() }
-        do { let songs = unique(try await api.fetchArtistTopSongs(id: id)); artistSongs[id] = SpotifySearchContents(songs: songs, total: songs.count) }
-        catch { artistSongs[id] = SpotifySearchContents(error: message(for: error)) }
+        do {
+            while contents.songs.count < targetCount, !cursor.isComplete {
+                if cursor.albumIndex >= cursor.albums.count {
+                    guard cursor.albumOffset < cursor.albumTotal else {
+                        cursor.isComplete = true
+                        break
+                    }
+                    let page = try await api.fetchArtistAlbums(id: id, offset: cursor.albumOffset)
+                    let albums = page.items.compactMap { $0 }
+                    cursor.albumOffset += albums.count
+                    cursor.albumTotal = page.total ?? cursor.albumOffset
+                    guard !albums.isEmpty else {
+                        cursor.isComplete = true
+                        break
+                    }
+                    cursor.albums.append(contentsOf: albums)
+                }
+
+                let album = cursor.albums[cursor.albumIndex]
+                let page = try await api.fetchAlbumSongs(id: album.id, offset: cursor.trackOffset)
+                let tracks = page.items.compactMap { $0 }
+                cursor.trackOffset += tracks.count
+                let matching = tracks.filter { $0.artists.contains(where: { $0.id == id }) }
+                contents.songs = unique(contents.songs + matching)
+
+                if tracks.isEmpty || cursor.trackOffset >= (page.total ?? cursor.trackOffset) {
+                    cursor.albumIndex += 1
+                    cursor.trackOffset = 0
+                }
+            }
+            if cursor.albumIndex >= cursor.albums.count && cursor.albumOffset >= cursor.albumTotal {
+                cursor.isComplete = true
+            }
+            contents.total = contents.songs.count + (cursor.isComplete ? 0 : 1)
+            contents.isLoading = false
+            artistSongs[id] = contents
+            artistSongCursors[id] = cursor
+        } catch {
+            contents.isLoading = false
+            contents.error = message(for: error)
+            artistSongs[id] = contents
+            artistSongCursors[id] = cursor
+        }
     }
 
     func loadArtistAlbums(id: String, more: Bool = false) async {
