@@ -68,6 +68,7 @@ nonisolated struct MenuItem: Identifiable, Equatable, Sendable {
     var subtitle: String? = nil
     /// Small cover art at the start of the row (Apple Music rows).
     var artworkURL: URL? = nil
+    var isLoading = false
 
     var showsChevron: Bool {
         switch action {
@@ -146,7 +147,7 @@ nonisolated enum MenuBuilder {
         case .spotifySearch:
             let s = c.spotifySearch
             var rows: [MenuItem] = []
-            if s.isLoading { rows.append(placeholder("Searching…")) }
+            if s.isLoading { rows.append(loading("Searching…")) }
             else if let error = s.error { rows.append(placeholder(error)) }
             else if !s.term.isEmpty && s.songs.isEmpty && s.artists.isEmpty && s.albums.isEmpty { rows.append(placeholder("No results")) }
             if !s.songs.isEmpty { rows.append(MenuItem(id: "songs", title: "Songs", detail: "\(s.songTotal)", action: .push(.spotifySearchSongs))) }
@@ -179,7 +180,7 @@ nonisolated enum MenuBuilder {
         case .spotifySearchArtistAlbums(let id):
             let contents = c.spotifyArtistAlbums[id] ?? SpotifySearchContents(isLoading: true)
             var rows = albumRows(contents.albums)
-            if contents.isLoading { rows.append(placeholder("Loading…")) }
+            if contents.isLoading { rows.append(loading("Loading…")) }
             else if let error = contents.error { rows.append(placeholder(error)) }
             else if contents.albums.count < contents.total { rows.append(MenuItem(id: "more", title: "Show more albums", action: .loadMoreSpotifyArtistAlbums(id))) }
             return rows.isEmpty ? [placeholder("No albums")] : rows
@@ -187,7 +188,7 @@ nonisolated enum MenuBuilder {
         case .spotifySearchAlbum(let id):
             let contents = c.spotifyAlbumSongs[id] ?? SpotifySearchContents(isLoading: true)
             var rows = spotifySongRows(contents.songs)
-            if contents.isLoading { rows.append(placeholder("Loading…")) }
+            if contents.isLoading { rows.append(loading("Loading…")) }
             else if let error = contents.error { rows.append(placeholder(error)) }
             else if contents.songs.count < contents.total { rows.append(MenuItem(id: "more", title: "Show more songs", action: .loadMoreSpotifyAlbumSongs(id))) }
             return rows.isEmpty ? [placeholder("No songs")] : rows
@@ -220,7 +221,7 @@ nonisolated enum MenuBuilder {
                          action: song.canPlay ? .playSpotify(song.uri) : .none)
             }
             switch contents.state {
-            case .loading: rows.append(placeholder("Loading playlist…"))
+            case .loading: rows.append(loading("Loading playlist…"))
             case .ready:
                 if contents.songs.isEmpty { rows.append(placeholder("No supported songs in playlist")) }
                 rows.append(MenuItem(id: "refresh", title: "Refresh Playlist", action: .refreshSpotifyPlaylist(id)))
@@ -301,7 +302,7 @@ nonisolated enum MenuBuilder {
             case .notConfigured:
                 return [placeholder("Cloud not configured")]
             case .idle, .loading:
-                return [placeholder("Loading…")]
+                return [loading("Loading…")]
             case .failed(let message):
                 return [placeholder("Couldn't load: \(message)"),
                         MenuItem(id: "retry", title: "Try Again", action: .refreshCloud)]
@@ -333,7 +334,7 @@ nonisolated enum MenuBuilder {
                 return [placeholder("Couldn't load: \(message)"),
                         MenuItem(id: "retry", title: "Try Again", action: .openAppleMusicCollection(collection))]
             case .loading?, nil:
-                return [placeholder("Loading…")]
+                return [loading("Loading…")]
             }
 
         case .settings:
@@ -381,7 +382,7 @@ nonisolated enum MenuBuilder {
             ]
         case .loading:
             return [
-                placeholder("Loading Spotify…"),
+                loading("Loading Spotify…"),
                 MenuItem(id: "disconnect", title: "Disconnect from Spotify", action: .disconnectSpotify),
             ]
         case .failed(let message):
@@ -413,9 +414,9 @@ nonisolated enum MenuBuilder {
     }
 
     private static func contentSongRows(_ contents: SpotifySearchContents?, empty: String) -> [MenuItem] {
-        guard let contents else { return [placeholder("Loading…")] }
+        guard let contents else { return [loading("Loading…")] }
         var rows = spotifySongRows(contents.songs)
-        if contents.isLoading { rows.append(placeholder("Loading…")) }
+        if contents.isLoading { rows.append(loading("Loading…")) }
         else if let error = contents.error { rows.append(placeholder(error)) }
         return rows.isEmpty ? [placeholder(empty)] : rows
     }
@@ -425,7 +426,7 @@ nonisolated enum MenuBuilder {
         case .notDetermined:
             return [MenuItem(id: "connect", title: "Connect Apple Music", action: .connectAppleMusic)]
         case .checking:
-            return [placeholder("Connecting…")]
+            return [loading("Connecting…")]
         case .denied:
             return [placeholder("Apple Music access is off"),
                     MenuItem(id: "openSettings", title: "Open Settings", action: .openAppleMusicSettings)]
@@ -442,7 +443,7 @@ nonisolated enum MenuBuilder {
             var items = [MenuItem(id: "search", title: "Search…", detail: s.term.isEmpty ? nil : s.term,
                                   action: .searchAppleMusic)]
             if s.isLoading {
-                items.append(placeholder("Searching…"))
+                items.append(loading("Searching…"))
             } else if let error = s.error {
                 items.append(placeholder(error))
             } else if !s.term.isEmpty, s.isEmpty {
@@ -517,7 +518,7 @@ nonisolated enum MenuBuilder {
             return hasRows ? [] : [placeholder(empty),
                 MenuItem(id: "spotifyConnect", title: "Connect to Spotify", action: .connectSpotify)]
         case .loading:
-            return [placeholder("Loading Spotify…")]
+            return [loading("Loading Spotify…")]
         case .failed(let message):
             return [placeholder(message),
                     MenuItem(id: "spotifyRetry", title: "Retry Spotify Library", action: .refreshSpotify),
@@ -530,6 +531,10 @@ nonisolated enum MenuBuilder {
 
     private static func songRows(_ tracks: [Track]) -> [MenuItem] {
         tracks.enumerated().map { i, t in MenuItem(id: t.id, title: t.title, action: .play(tracks, index: i)) }
+    }
+
+    private static func loading(_ text: String) -> MenuItem {
+        MenuItem(id: "loading:" + text, title: text, action: .none, isLoading: true)
     }
 
     private static func placeholder(_ text: String) -> MenuItem {
