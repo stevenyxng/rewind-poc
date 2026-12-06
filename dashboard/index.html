@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rewind Ops Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Rewind Ops</h1>
+      <p class="sub" id="project-line">Not signed in</p>
+    </div>
+    <div class="header-actions">
+      <span id="user-email"></span>
+      <button id="sign-out" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <section id="gate" class="card gate">
+    <h2>Team sign-in</h2>
+    <p>The dashboard reads live usage data and controls app behaviour. Only the Rewind team can open it.</p>
+    <button id="sign-in" class="primary">Sign in with Google</button>
+    <p id="gate-error" class="error"></p>
+  </section>
+
+  <main id="dashboard" hidden>
+    <p class="notice">
+      <strong>Real data only.</strong> Every figure below is read live from Firestore, written by the Rewind iOS
+      app on users' phones. Nothing is simulated. Team testing sessions come from debug builds and are hidden unless
+      you include them.
+    </p>
+
+    <div class="toolbar">
+      <label>Range
+        <select id="range">
+          <option value="7">Last 7 days</option>
+          <option value="30" selected>Last 30 days</option>
+          <option value="90">Last 90 days</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="include-debug"> Include debug builds (team testing)</label>
+      <button id="export">Download sessions CSV</button>
+    </div>
+
+    <section class="grid kpis">
+      <div class="card kpi"><span class="label">Active now</span><span class="value" id="kpi-active">–</span></div>
+      <div class="card kpi"><span class="label">Sessions</span><span class="value" id="kpi-sessions">–</span></div>
+      <div class="card kpi"><span class="label">Users</span><span class="value" id="kpi-users">–</span></div>
+      <div class="card kpi"><span class="label">Median session</span><span class="value" id="kpi-median">–</span></div>
+    </section>
+
+    <section class="grid two">
+      <div class="card">
+        <h2>Live now</h2>
+        <p class="hint">Phones with the app open in the last 2 minutes (heartbeat every 60 s).</p>
+        <table>
+          <thead><tr><th>User</th><th>Variant</th><th>Screen</th><th>Version</th><th>Build</th><th>Last seen</th></tr></thead>
+          <tbody id="live-rows"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Controls</h2>
+        <p class="hint">Writes <code>config/app</code>. Turning ads off applies the next time the app comes to the foreground; turning them on, and rollout changes, apply on each user's next launch.</p>
+        <form id="controls">
+          <label class="check"><input type="checkbox" id="ads-enabled"> App-open ads enabled (kill switch)</label>
+          <label>Variant B rollout: <strong id="rollout-value">0</strong>%
+            <input type="range" id="rollout" min="0" max="100" step="5" value="0">
+          </label>
+          <p class="hint">Experiment: <strong>B</strong> sees app-open ads, <strong>control</strong> sees none.
+            Assignment is sticky per user (hash of user id).</p>
+          <button type="submit" class="primary">Save</button>
+          <p class="hint" id="config-meta"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="grid three">
+      <div class="card"><h2>Sessions per day</h2><canvas id="chart-sessions"></canvas></div>
+      <div class="card"><h2>Median session length (s)</h2><canvas id="chart-duration"></canvas></div>
+      <div class="card"><h2>Bumps per 100 wheel ticks</h2><p class="hint">Hitting the end of a list: a proxy for navigation friction.</p><canvas id="chart-bumps"></canvas></div>
+    </section>
+
+    <section class="card">
+      <h2>A/B comparison</h2>
+      <p class="hint">Mean ± 95% CI per session. Sessions that didn't reach Firestore config (default variant) are excluded.</p>
+      <table>
+        <thead id="ab-head"></thead>
+        <tbody id="ab-rows"></tbody>
+      </table>
+      <p class="warn" id="ab-warning"></p>
+    </section>
+  </main>
+</body>
+</html>
