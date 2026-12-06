@@ -14,6 +14,11 @@ final class MenuNavigator {
     enum MoveResult: Equatable { case moved, wall }
 
     private(set) var stack: [Frame] = [Frame(screen: .main)]
+    /// Feedback advances only for wheel navigation, not data refreshes or screen changes.
+    private(set) var selectionFeedbackID = 0
+    private(set) var boundaryFeedbackID = 0
+    private(set) var boundaryDirection: TickDirection = .forward
+    private(set) var isNavigatingBack = false
     private var prefersNowPlaying = true
 
     func presentPlaybackIfPreferred(hasTrack: Bool) {
@@ -63,11 +68,18 @@ final class MenuNavigator {
     func move(_ direction: TickDirection) -> MoveResult {
         let count = items.count
         let target = current.selected + direction.sign
-        guard target >= 0, target < count else { return .wall }
+        guard target >= 0, target < count else {
+            if count > 0 {
+                boundaryDirection = direction
+                boundaryFeedbackID &+= 1
+            }
+            return .wall
+        }
         var frame = current
         frame.selected = target
         frame.top = Self.top(selected: target, currentTop: frame.top, visible: visibleRows, count: count)
         stack[stack.count - 1] = frame
+        selectionFeedbackID &+= 1
         return .moved
     }
 
@@ -82,6 +94,7 @@ final class MenuNavigator {
     }
 
     func push(_ screen: Screen) {
+        isNavigatingBack = false
         stack.append(Frame(screen: screen))
     }
 
@@ -89,6 +102,7 @@ final class MenuNavigator {
     @discardableResult
     func back() -> Bool {
         guard stack.count > 1 else { return false }
+        isNavigatingBack = true
         stack.removeLast()
         clampCurrent()
         return true
@@ -98,6 +112,7 @@ final class MenuNavigator {
     @discardableResult
     func pop(to screen: Screen) -> Bool {
         guard let i = stack.lastIndex(where: { $0.screen == screen }) else { return false }
+        isNavigatingBack = true
         stack.removeSubrange((i + 1)...)
         clampCurrent()
         return true
@@ -106,6 +121,7 @@ final class MenuNavigator {
     /// Removes every frame for which `shouldRemove` is true (never the root), e.g. screens
     /// for a deleted song or a Now Playing that no longer exists.
     func removeScreens(where shouldRemove: (Screen) -> Bool) {
+        isNavigatingBack = true
         stack = [stack[0]] + stack.dropFirst().filter { !shouldRemove($0.screen) }
         clampCurrent()
     }
