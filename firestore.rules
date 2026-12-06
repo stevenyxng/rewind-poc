@@ -1,0 +1,37 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Team members allowed into the ops dashboard. Keep in sync with dashboard/firebase-config.js.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'REPLACE_WITH_TEAM_EMAIL@gmail.com'
+        ];
+    }
+
+    // Flags and A/B rollout: read by the app (anonymous auth), written from the dashboard.
+    match /config/{doc} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin()
+        && request.resource.data.adsEnabled is bool
+        && request.resource.data.rolloutB is int
+        && request.resource.data.rolloutB >= 0
+        && request.resource.data.rolloutB <= 100;
+    }
+
+    // One document per foreground session, written once by the app.
+    match /sessions/{id} {
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow read: if isAdmin();
+    }
+
+    // Live "who's using the app" view.
+    match /presence/{uid} {
+      allow write: if request.auth != null && request.auth.uid == uid;
+      allow read: if isAdmin();
+    }
+  }
+}
