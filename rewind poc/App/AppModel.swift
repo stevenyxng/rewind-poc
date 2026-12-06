@@ -32,8 +32,10 @@ final class AppModel {
     static let labDetentCount = 24
     private(set) var labDetent = 0
 
-    /// A/B variant for this launch (Remote Config `variant`). Views switch on it, e.g. `model.variant == "B"`.
+    /// A/B variant for this launch, from the user id and `config/app` `rolloutB`. B sees app-open ads.
     private(set) var variant = Experiment.defaultVariant
+    /// Operator flags from the ops dashboard; updated live.
+    private(set) var flags = AppFlags.defaults
     /// The UI waits for this so a fresh install never shows one variant and then switches.
     private(set) var variantReady = false
 
@@ -46,8 +48,15 @@ final class AppModel {
     @ObservationIgnored private(set) var usage = UsageSession(startedAt: ProcessInfo.processInfo.systemUptime)
     /// Analytics sink; a no-op unless Firebase is configured.
     @ObservationIgnored var logEvent: (String, [String: Any]) -> Void = { _, _ in }
-    /// Fetches this launch's variant; returns the default unless Firebase is configured.
-    @ObservationIgnored var fetchVariant: () async -> String = { Experiment.defaultVariant }
+    /// Fetches this launch's flags and variant; returns the defaults unless Firebase is configured.
+    @ObservationIgnored var fetchConfig: () async -> (flags: AppFlags, variant: String) = {
+        (AppFlags.defaults, Experiment.defaultVariant)
+    }
+    /// Subscribes to live flag changes; a no-op unless Firebase is configured.
+    @ObservationIgnored var listenFlags: (@escaping @MainActor (AppFlags) -> Void) -> Void = { _ in }
+    /// Reports (active, screen) to the dashboard's live view; a no-op unless Firebase is configured.
+    @ObservationIgnored var reportPresence: (Bool, String) -> Void = { _, _ in }
+    @ObservationIgnored private var heartbeatTask: Task<Void, Never>?
 
     init(settings: AppSettings, haptics: HapticsEngine, player: PlaybackEngine,
          library: LocalLibrary, cloud: any CloudMusicSource, appleMusic: AppleMusicService = AppleMusicService()) {
@@ -86,18 +95,31 @@ final class AppModel {
                 Experiment.log(name, parameters)
                 Experiment.upload(parameters, variant: model.variant)
             }
-            model.fetchVariant = Experiment.fetchVariant
+            model.fetchConfig = Experiment.loadConfig
+            model.listenFlags = Experiment.listenFlags
+            model.reportPresence = { [unowned model] active, screen in
+                Experiment.setPresence(active: active, screen: screen, variant: model.variant)
+            }
         }
         return model
     }
 
-    func start() async {
-        variant = await fetchVariant()
+    /// Runs before the UI (and any ad) is shown, so a fresh install never switches variant.
+    func applyConfig() async {
+        (flags, variant) = await fetchConfig()
         #if DEBUG
-        // `-variant B` forces a UI variant locally, without Remote Config.
+        // `-variant B` forces a UI variant locally, without Firestore.
         if let forced = UserDefaults.standard.string(forKey: "variant") { variant = forced }
         #endif
         variantReady = true
+        listenFlags { [weak self] in self?.flags = $0 }
+        reportPresence(true, screenName)
+    }
+
+    /// App-open ads: variant B only, and only while the operator kill switch is on.
+    var adsShown: Bool { flags.adsEnabled && variant == VariantBucket.b }
+
+    func start() async {
         await library.reconcile()
         navigator.clampCurrent()
         appleMusic.start()
@@ -295,12 +317,27 @@ final class AppModel {
 
     func sceneBecameActive() {
         usage = UsageSession(startedAt: clock())
+        heartbeatTask?.cancel()
+        heartbeatTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else { return }
+                reportPresence(true, screenName)
+                try? await Task.sleep(for: .seconds(60))
+            }
+        }
     }
 
     func sceneEnteredBackground() {
+        heartbeatTask?.cancel()
+        reportPresence(false, screenName)
         guard !usage.isEmpty else { return }
         logEvent("wheel_session", usage.summary(now: clock()))
         usage = UsageSession(startedAt: clock())
+    }
+
+    /// Screen case name without its payload (no artist or playlist names leave the device).
+    private var screenName: String {
+        String(String(describing: navigator.screen).prefix { $0 != "(" })
     }
 
     // MARK: Actions

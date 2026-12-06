@@ -2,9 +2,6 @@ import SwiftUI
 
 @main
 struct RewindApp: App {
-    /// Change to `true` to restore app-open ads at cold launch and foreground return.
-    private static let appOpenAdsEnabled = false
-
     @State private var model = AppModel.live()
     @Environment(\.scenePhase) private var scenePhase
     @State private var showSplash = true
@@ -37,7 +34,8 @@ struct RewindApp: App {
             .environment(\.theme, Theme.of(model.settings.theme))
             .preferredColorScheme(Theme.of(model.settings.theme).colorScheme ?? model.settings.appearance.colorScheme)
             .task {
-                if Self.appOpenAdsEnabled {
+                await model.applyConfig()
+                if model.adsShown {
                     #if os(iOS)
                     AppOpenAdManager.shared.startForColdLaunch(
                         canPresent: { coldLaunchPending && isSceneActive },
@@ -75,7 +73,7 @@ struct RewindApp: App {
                 #if os(iOS)
                 if returnedFromBackground {
                     returnedFromBackground = false
-                    if Self.appOpenAdsEnabled {
+                    if model.adsShown {
                         AppOpenAdManager.shared.showIfAvailable()
                     }
                 }
