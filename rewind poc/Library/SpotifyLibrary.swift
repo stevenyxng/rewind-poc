@@ -22,6 +22,20 @@ nonisolated struct SpotifyLibraryPlaylist: Decodable, Equatable, Sendable, Ident
     let id: String
     let name: String
     let uri: String
+    var owner: SpotifyPlaylistOwner? = nil
+}
+
+nonisolated struct SpotifyPlaylistOwner: Decodable, Equatable, Sendable {
+    let id: String
+}
+
+nonisolated private struct SpotifyCurrentUser: Decodable {
+    let id: String
+}
+
+nonisolated private struct SpotifyPlaylistAccessDecision: Codable {
+    let allowed: Bool
+    let checkedAt: Date
 }
 
 nonisolated struct SpotifyLibraryAlbum: Decodable, Equatable, Hashable, Sendable, Identifiable {
@@ -88,6 +102,8 @@ nonisolated struct SpotifyLibrarySnapshot: Sendable {
     var artists: [SpotifyLibraryArtist] = []
     var playlists: [SpotifyLibraryPlaylist] = []
     var albums: [SpotifyLibraryAlbum] = []
+    var userID: String? = nil
+    var playlistCheckMessage: String? = nil
 }
 
 nonisolated enum SpotifyLibraryError: LocalizedError {
@@ -230,6 +246,31 @@ final class SpotifyLibraryAPI {
         )
     }
 
+    func fetchCurrentUserID() async throws -> String {
+        guard let url = URL(string: "https://api.spotify.com/v1/me") else {
+            throw SpotifyLibraryError.invalidResponse
+        }
+        let user = try decode(SpotifyCurrentUser.self, from: try await get(url))
+        guard !user.id.isEmpty else { throw SpotifyLibraryError.invalidResponse }
+        return user.id
+    }
+
+    /// A successful one-item request confirms access even for an empty playlist.
+    func checkPlaylistAccess(id: String) async throws -> Bool {
+        try validateID(id)
+        guard let url = URL(string: "https://api.spotify.com/v1/playlists/\(id)/items?limit=1&fields=total") else {
+            throw SpotifyLibraryError.invalidResponse
+        }
+        do {
+            _ = try await get(url)
+            return true
+        } catch SpotifyLibraryError.forbidden {
+            return false
+        } catch SpotifyLibraryError.notFound {
+            return false
+        }
+    }
+
     func fetchPlaylistSongs(id: String) async throws -> [SpotifyLibrarySong] {
         guard !id.isEmpty, id.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }) else {
             throw SpotifyLibraryError.invalidResponse
@@ -343,11 +384,32 @@ final class SpotifyLibrary {
     @ObservationIgnored var onChange: (() -> Void)?
     @ObservationIgnored private let api: SpotifyLibraryAPI
 
-    init(api: SpotifyLibraryAPI) { self.api = api }
+    @ObservationIgnored private var playlistCheckTask: Task<Void, Never>?
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let now: () -> Date
+    @ObservationIgnored private let pause: (Double) async throws -> Void
+    @ObservationIgnored private var accessDecisions: [String: SpotifyPlaylistAccessDecision] = [:]
+    @ObservationIgnored private var accessCacheKey: String?
+
+    init(api: SpotifyLibraryAPI, defaults: UserDefaults = .standard,
+         now: @escaping () -> Date = Date.init,
+         pause: @escaping (Double) async throws -> Void = { seconds in
+             try await Task.sleep(for: .seconds(seconds))
+         }) {
+        self.api = api
+        self.defaults = defaults
+        self.now = now
+        self.pause = pause
+    }
     @ObservationIgnored private var generation = UUID()
 
     func disconnect() {
         generation = UUID()
+        playlistCheckTask?.cancel()
+        playlistCheckTask = nil
+        if let accessCacheKey { defaults.removeObject(forKey: accessCacheKey) }
+        accessCacheKey = nil
+        accessDecisions = [:]
         snapshot = SpotifyLibrarySnapshot()
         playlistContents = [:]
         searchResults = SpotifySearchResults()
@@ -524,17 +586,117 @@ final class SpotifyLibrary {
         playlistContents[id] = contents
     }
 
+
+    /// Cache permissions separately for each Spotify account. Expired decisions stay hidden
+    /// until checked again; a playlist version is not a permissions version.
+    private func preparePlaylists(in updated: inout SpotifyLibrarySnapshot, userID: String) -> [SpotifyLibraryPlaylist] {
+        let key = "spotify.playlistAccess." + Data(userID.utf8).base64EncodedString()
+        accessCacheKey = key
+        accessDecisions = defaults.data(forKey: key).flatMap {
+            try? JSONDecoder().decode([String: SpotifyPlaylistAccessDecision].self, from: $0)
+        } ?? [:]
+        let ids = Set(updated.playlists.map(\.id))
+        accessDecisions = accessDecisions.filter {
+            let age = now().timeIntervalSince($0.value.checkedAt)
+            return ids.contains($0.key) && age >= 0 && age < 24 * 60 * 60
+        }
+        var pending: [SpotifyLibraryPlaylist] = []
+        updated.playlists = updated.playlists.filter { playlist in
+            if playlist.owner?.id == userID { return true }
+            if let cached = accessDecisions[playlist.id] { return cached.allowed }
+            pending.append(playlist)
+            return false
+        }
+        // Drop contents from playlists that disappeared or whose permission needs rechecking.
+        let visibleIDs = Set(updated.playlists.map(\.id))
+        playlistContents = playlistContents.filter { visibleIDs.contains($0.key) }
+        saveAccessDecisions()
+        updated.playlistCheckMessage = pending.isEmpty ? nil : "Checking shared playlists…"
+        return pending
+    }
+
+    private func saveAccessDecisions() {
+        guard let accessCacheKey, let data = try? JSONEncoder().encode(accessDecisions) else { return }
+        defaults.set(data, forKey: accessCacheKey)
+    }
+
+    private func startPlaylistChecks(_ playlists: [SpotifyLibraryPlaylist], generation: UUID) {
+        guard !playlists.isEmpty else { return }
+        playlistCheckTask = Task { [weak self] in
+            await self?.checkPlaylists(playlists, generation: generation)
+        }
+    }
+
+    private func checkPlaylists(_ playlists: [SpotifyLibraryPlaylist], generation: UUID) async {
+        var pending = ArraySlice(playlists)
+        var failures = 0
+        while !pending.isEmpty {
+            guard generation == self.generation, !Task.isCancelled else { return }
+            let playlist = pending.removeFirst()
+            do {
+                // Pace background checks to leave room for browsing and playback requests.
+                try await pause(1)
+                try Task.checkCancellation()
+                guard generation == self.generation else { return }
+                let allowed = try await api.checkPlaylistAccess(id: playlist.id)
+                guard generation == self.generation, !Task.isCancelled else { return }
+                accessDecisions[playlist.id] = SpotifyPlaylistAccessDecision(allowed: allowed, checkedAt: now())
+                saveAccessDecisions()
+                if allowed {
+                    snapshot.playlists.append(playlist)
+                    snapshot.playlists.sort { Track.sortKey($0.name) < Track.sortKey($1.name) }
+                }
+                failures = 0
+                snapshot.playlistCheckMessage = pending.isEmpty ? nil : "Checking shared playlists…"
+                onChange?()
+            } catch is CancellationError {
+                return
+            } catch {
+                guard generation == self.generation, !Task.isCancelled else { return }
+                pending.insert(playlist, at: pending.startIndex)
+                let delay: Double
+                if case SpotifyLibraryError.rateLimited(let seconds) = error {
+                    delay = Double(seconds)
+                    snapshot.playlistCheckMessage = "Spotify is busy. Shared playlist checks will resume…"
+                } else if error is SpotifyAuthError {
+                    snapshot.playlistCheckMessage = "Reconnect to check shared playlists."
+                    onChange?()
+                    return
+                } else {
+                    failures += 1
+                    guard failures <= 3 else {
+                        snapshot.playlistCheckMessage = "Shared playlist checks paused."
+                        onChange?()
+                        return
+                    }
+                    delay = Double(failures * 10)
+                    snapshot.playlistCheckMessage = "Shared playlist checks will retry…"
+                }
+                onChange?()
+                do { try await pause(delay) } catch { return }
+            }
+        }
+    }
+
     func refresh() async {
-        let generation = generation
         guard state != .loading else { return }
+        playlistCheckTask?.cancel()
+        playlistCheckTask = nil
+        generation = UUID()
+        let generation = generation
+        snapshot.playlistCheckMessage = nil
         state = .loading
         defer { onChange?() }
         do {
-            let updated = try await api.fetchLibrary()
+            let userID = try await api.fetchCurrentUserID()
+            var updated = try await api.fetchLibrary()
+            updated.userID = userID
             try Task.checkCancellation()
             guard generation == self.generation else { return }
+            let pending = preparePlaylists(in: &updated, userID: userID)
             snapshot = updated
             state = .ready
+            startPlaylistChecks(pending, generation: generation)
         } catch SpotifyAuthError.signInRequired {
             guard generation == self.generation else { return }
             playlistContents = [:]

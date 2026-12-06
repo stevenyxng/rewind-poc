@@ -41,10 +41,11 @@ struct ShufflePoolTests {
             requested.append(url.path)
             let body: String
             switch url.path {
+            case "/v1/me": body = #"{"id":"testUser"}"#
             case "/v1/me/tracks": body = #"{"items":[],"next":null}"#
             case "/v1/me/following": body = #"{"artists":{"items":[],"next":null}}"#
             case "/v1/me/playlists":
-                body = #"{"items":[{"id":"p1","name":"Test","uri":"spotify:playlist:p1"}],"next":null}"#
+                body = #"{"items":[{"id":"p1","name":"Test","uri":"spotify:playlist:p1","owner":{"id":"testUser"}}],"next":null}"#
             default:
                 body = #"{"items":[{"item":{"id":"s1","name":"Playlist song","uri":"spotify:track:s1","artists":[]}}],"next":null}"#
             }
@@ -66,12 +67,13 @@ struct ShufflePoolTests {
             let body: String
             var status = 200
             switch url.path {
+            case "/v1/me": body = #"{"id":"testUser"}"#
             case "/v1/me/albums": body = #"{"items":[],"next":null}"#
             case "/v1/me/tracks":
                 body = #"{"items":[{"track":{"id":"s1","name":"Liked","uri":"spotify:track:s1","artists":[]}}],"next":null}"#
             case "/v1/me/following": body = #"{"artists":{"items":[],"next":null}}"#
             case "/v1/me/playlists":
-                body = #"{"items":[{"id":"p1","name":"Restricted","uri":"spotify:playlist:p1"}],"next":null}"#
+                body = #"{"items":[{"id":"p1","name":"Restricted","uri":"spotify:playlist:p1","owner":{"id":"testUser"}}],"next":null}"#
             default: body = "{}"; status = 403
             }
             let response = try #require(HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil))
