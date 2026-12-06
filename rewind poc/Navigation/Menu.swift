@@ -203,10 +203,15 @@ nonisolated enum MenuBuilder {
             return rows.isEmpty ? [placeholder("No Spotify artists")] : rows
 
         case .spotifyPlaylists:
-            let rows = c.spotify.playlists.map {
+            var rows = c.spotify.playlists.map {
                 MenuItem(id: $0.uri, title: $0.name, action: .push(.spotifyPlaylist($0.id)))
             }
-            return rows.isEmpty ? [placeholder("No Spotify playlists")] : rows
+            if let message = c.spotify.playlistCheckMessage {
+                rows.append(placeholder(message))
+            }
+            if rows.isEmpty { rows.append(placeholder("No Spotify playlists")) }
+            rows.append(MenuItem(id: "refreshPlaylists", title: "Refresh Playlists", action: .refreshSpotify))
+            return rows
 
         case .spotifyPlaylist(let id):
             guard let playlist = c.spotify.playlists.first(where: { $0.id == id }) else {
