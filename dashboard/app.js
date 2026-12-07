@@ -89,7 +89,9 @@ function subscribeSessions() {
 }
 
 function showError(error) {
-  $("gate-error").textContent = error.message;
+  const target = $("dashboard").hidden ? $("gate-error") : $("dashboard-error");
+  target.textContent = `Error: ${error.message}`;
+  target.hidden = false;
   console.error(error);
 }
 
