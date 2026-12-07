@@ -8,7 +8,9 @@ service cloud.firestore {
       return request.auth != null
         && request.auth.token.email_verified == true
         && request.auth.token.email in [
-          'REPLACE_WITH_TEAM_EMAIL@gmail.com'
+          'dagmawisamson312@gmail.com',
+          'kchen2461@gmail.com',
+          'stevenyxng@gmail.com'
         ];
     }
 

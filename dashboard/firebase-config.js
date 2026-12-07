@@ -9,5 +9,7 @@ export const firebaseConfig = {
 
 // Must match isAdmin() in firestore.rules.
 export const ADMIN_EMAILS = [
-  "REPLACE_WITH_TEAM_EMAIL@gmail.com",
+  "dagmawisamson312@gmail.com",
+  "kchen2461@gmail.com",
+  "stevenyxng@gmail.com",
 ];
