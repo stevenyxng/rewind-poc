@@ -11,6 +11,8 @@ struct SpotifyLibraryTests {
     private func response(_ request: URLRequest, _ body: String, status: Int = 200,
                           headers: [String: String] = [:]) throws -> (Data, HTTPURLResponse) {
         let url = try #require(request.url)
+        let body = url.path == "/v1/me" && status == 200 && !body.contains("\"id\"")
+            ? #"{"id":"testUser"}"# : body
         return (Data(body.utf8), try #require(HTTPURLResponse(url: url, statusCode: status,
                                                            httpVersion: nil, headerFields: headers)))
     }
@@ -304,6 +306,139 @@ struct SpotifyLibraryTests {
         let unavailable = try decoder.decode(SpotifyLibrarySong.self, from: Data(unavailableJSON.utf8))
         context.spotify.songs = [unavailable]
         #expect(MenuBuilder.items(for: .spotifySongs, context: context).first { $0.id == song.uri }?.action == MenuAction.none)
+    }
+
+    private func waitForChecks(_ library: SpotifyLibrary) async {
+        let deadline = Date().addingTimeInterval(6)
+        while library.snapshot.playlistCheckMessage != nil && Date() < deadline {
+            try? await Task.sleep(for: .milliseconds(1))
+        }
+        #expect(library.snapshot.playlistCheckMessage == nil)
+    }
+
+    @Test func filtersPlaylistsProgressivelyAndCachesPerAccountUntilExpiry() async throws {
+        let suite = "SpotifyPlaylistTests." + UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var currentDate = Date()
+        var userID = "testUser"
+        var checks: [String] = []
+        let api = SpotifyLibraryAPI(token: { _ in "test" }, transport: { request in
+            let url = try #require(request.url)
+            switch url.path {
+            case "/v1/me":
+                return try response(request, "{\"id\":\"\(userID)\"}")
+            case "/v1/me/playlists":
+                return try response(request, #"{"items":[{"id":"owned","name":"Owned","uri":"spotify:playlist:owned","owner":{"id":"testUser"}},{"id":"shared","name":"Shared","uri":"spotify:playlist:shared","owner":{"id":"other"}},{"id":"followed","name":"Followed","uri":"spotify:playlist:followed","owner":{"id":"other"}},{"id":"unknown","name":"Unknown","uri":"spotify:playlist:unknown"}],"next":null}"#)
+            case let path where path.hasPrefix("/v1/playlists/"):
+                checks.append(path)
+                let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
+                #expect(query?.first { $0.name == "limit" }?.value == "1")
+                #expect(query?.first { $0.name == "fields" }?.value == "total")
+                return try response(request, #"{"total":0}"#, status: path.contains("/shared/") ? 200 : 403)
+            default:
+                return try response(request, emptyPage(for: request))
+            }
+        })
+        let library = SpotifyLibrary(api: api, defaults: defaults, now: { currentDate }, pause: { _ in })
+        await library.refresh()
+        #expect(library.state == .ready)
+        #expect(library.snapshot.playlists.map(\.id) == ["owned"])
+        var context = MenuContext()
+        context.spotify = library.snapshot
+        #expect(MenuBuilder.items(for: .spotifyPlaylists, context: context).contains {
+            $0.title == "Checking shared playlists…"
+        })
+        await waitForChecks(library)
+        #expect(library.snapshot.playlists.map(\.id) == ["owned", "shared"])
+        #expect(checks.count == 3)
+        #expect(!checks.contains("/v1/playlists/owned/items"))
+        let restored = SpotifyLibrary(api: api, defaults: defaults, now: { currentDate }, pause: { _ in })
+        await restored.refresh()
+        #expect(restored.snapshot.playlists.map(\.id) == ["owned", "shared"])
+        #expect(restored.snapshot.playlistCheckMessage == nil)
+        #expect(checks.count == 3)
+        currentDate = currentDate.addingTimeInterval(24 * 60 * 60 + 1)
+        await restored.refresh()
+        #expect(restored.snapshot.playlists.map(\.id) == ["owned"])
+        await waitForChecks(restored)
+        #expect(checks.count == 6)
+        userID = "anotherUser"
+        await restored.refresh()
+        #expect(restored.snapshot.playlists.isEmpty)
+        await waitForChecks(restored)
+        #expect(checks.count == 10)
+        restored.disconnect()
+        await restored.refresh()
+        #expect(restored.snapshot.playlists.isEmpty)
+        await waitForChecks(restored)
+        #expect(checks.count == 14)
+        restored.disconnect()
+    }
+
+    @Test func sharedChecksResumeAfterRateLimitAndNetworkFailure() async throws {
+        let suite = "SpotifyPlaylistTests." + UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var checks = 0
+        var delays: [Double] = []
+        let api = SpotifyLibraryAPI(token: { _ in "test" }, transport: { request in
+            switch request.url?.path {
+            case "/v1/me/playlists":
+                return try response(request, "{\"items\":[\(Self.playlist)],\"next\":null}")
+            case "/v1/playlists/p1/items":
+                checks += 1
+                if checks == 1 {
+                    return try response(request, "{}", status: 429, headers: ["Retry-After": "1"])
+                }
+                if checks == 2 { throw URLError(.notConnectedToInternet) }
+                return try response(request, #"{"total":0}"#)
+            default:
+                return try response(request, emptyPage(for: request))
+            }
+        })
+        let library = SpotifyLibrary(api: api, defaults: defaults, pause: { seconds in
+            delays.append(seconds)
+            // Wait out the real API cooldown; skip the network backoff in this test.
+            if seconds == 1 { try await Task.sleep(for: .seconds(seconds)) }
+        })
+        await library.refresh()
+        #expect(library.snapshot.playlists.isEmpty)
+        await waitForChecks(library)
+        #expect(checks == 3)
+        #expect(delays.contains(10))
+        #expect(library.state == .ready)
+        #expect(library.snapshot.playlists.map(\.id) == ["p1"])
+        library.disconnect()
+    }
+
+    @Test func disconnectIgnoresInFlightAccessCheckAndClearsCache() async throws {
+        let suite = "SpotifyPlaylistTests." + UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var pending: CheckedContinuation<Void, Never>?
+        var completed = false
+        let api = SpotifyLibraryAPI(token: { _ in "test" }, transport: { request in
+            if request.url?.path == "/v1/me/playlists" {
+                return try response(request, "{\"items\":[\(Self.playlist)],\"next\":null}")
+            }
+            if request.url?.path == "/v1/playlists/p1/items" {
+                await withCheckedContinuation { pending = $0 }
+                completed = true
+                return try response(request, #"{"total":0}"#)
+            }
+            return try response(request, emptyPage(for: request))
+        })
+        let library = SpotifyLibrary(api: api, defaults: defaults, pause: { _ in })
+        await library.refresh()
+        while pending == nil { await Task.yield() }
+        library.disconnect()
+        pending?.resume()
+        while !completed { await Task.yield() }
+        await Task.yield()
+        #expect(library.state == .disconnected)
+        #expect(library.snapshot.playlists.isEmpty)
+        #expect(defaults.dictionaryRepresentation().keys.allSatisfy { !$0.hasPrefix("spotify.playlistAccess.") })
     }
 
     @Test func searchUsesSpotifyReferenceTypeValuesAndPaging() async throws {
