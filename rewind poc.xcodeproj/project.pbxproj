@@ -11,7 +11,7 @@
 		000000000000000300000002 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000310000002 /* FirebaseAuth */; };
 		000000000000000300000003 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000310000003 /* FirebaseStorage */; };
 		000000000000000300000004 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000310000004 /* FirebaseAnalytics */; };
-		000000000000000300000005 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000310000005 /* FirebaseRemoteConfig */; };
+		000000000000000300000005 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000310000005 /* FirebaseFirestore */; };
 		09BE1FE830C3A01E00DEB47B /* SpotifyiOS.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 09BE1FE730C3A01E00DEB47B /* SpotifyiOS.xcframework */; };
 		09BE1FE930C3A01E00DEB47B /* SpotifyiOS.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 09BE1FE730C3A01E00DEB47B /* SpotifyiOS.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		09D4258230C0446B0099B877 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 09D4258130C0446B0099B877 /* GoogleMobileAds */; };
@@ -68,7 +68,7 @@
 				000000000000000300000002 /* FirebaseAuth in Frameworks */,
 				000000000000000300000003 /* FirebaseStorage in Frameworks */,
 				000000000000000300000004 /* FirebaseAnalytics in Frameworks */,
-				000000000000000300000005 /* FirebaseRemoteConfig in Frameworks */,
+				000000000000000300000005 /* FirebaseFirestore in Frameworks */,
 			);
 		};
 		000000000000000230000000 /* Frameworks */ = {
@@ -129,7 +129,7 @@
 				000000000000000310000002 /* FirebaseAuth */,
 				000000000000000310000003 /* FirebaseStorage */,
 				000000000000000310000004 /* FirebaseAnalytics */,
-				000000000000000310000005 /* FirebaseRemoteConfig */,
+				000000000000000310000005 /* FirebaseFirestore */,
 				09D4258130C0446B0099B877 /* GoogleMobileAds */,
 			);
 			productName = MyApp;
@@ -576,10 +576,10 @@
 			package = 000000000000000320000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseAnalytics;
 		};
-		000000000000000310000005 /* FirebaseRemoteConfig */ = {
+		000000000000000310000005 /* FirebaseFirestore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 000000000000000320000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = FirebaseRemoteConfig;
+			productName = FirebaseFirestore;
 		};
 		09D4258130C0446B0099B877 /* GoogleMobileAds */ = {
 			isa = XCSwiftPackageProductDependency;

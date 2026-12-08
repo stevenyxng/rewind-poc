@@ -62,12 +62,31 @@ struct AppModelUsageTests {
         #expect(logged.count == 1)
     }
 
-    @Test func startAppliesVariantBeforeShowingUI() async throws {
+    @Test func applyConfigSetsVariantBeforeShowingUI() async throws {
         let model = try makeModel()
-        model.fetchVariant = { "B" }
+        model.fetchConfig = { (AppFlags(adsEnabled: true, rolloutB: 100), "B") }
         #expect(!model.variantReady)
-        await model.start()
+        await model.applyConfig()
         #expect(model.variant == "B")
         #expect(model.variantReady)
+        #expect(model.adsShown)
+    }
+
+    @Test func liveFlagChangeTurnsAdsOff() async throws {
+        let model = try makeModel()
+        var push: (@MainActor (AppFlags) -> Void)?
+        model.fetchConfig = { (AppFlags(adsEnabled: true, rolloutB: 100), "B") }
+        model.listenFlags = { push = $0 }
+        await model.applyConfig()
+        #expect(model.adsShown)
+        push?(AppFlags(adsEnabled: false, rolloutB: 100))
+        #expect(!model.adsShown)
+    }
+
+    @Test func controlNeverSeesAds() async throws {
+        let model = try makeModel()
+        model.fetchConfig = { (AppFlags(adsEnabled: true, rolloutB: 0), "control") }
+        await model.applyConfig()
+        #expect(!model.adsShown)
     }
 }
