@@ -23,7 +23,7 @@ struct MenuListView: View {
             HStack(spacing: 0) {
                 VStack(spacing: 0) {
                     ForEach(visible, id: \.element.id) { index, item in
-                        row(item, selected: index == frame.selected)
+                        MenuRowView(item: item, selected: index == frame.selected, playingID: playingID)
                             .frame(height: rowHeight)
                             .phaseAnimator([false, true, false], trigger: navigator.boundaryFeedbackID) { content, emphasized in
                                 content
@@ -72,7 +72,17 @@ struct MenuListView: View {
         }
     }
 
-    private func row(_ item: MenuItem, selected: Bool) -> some View {
+}
+
+private struct MenuRowView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hovered = false
+    let item: MenuItem
+    let selected: Bool
+    let playingID: Track.ID?
+
+    var body: some View {
         HStack(spacing: 8) {
             if item.isLoading {
                 ProgressView()
@@ -86,13 +96,12 @@ struct MenuListView: View {
                 } placeholder: {
                     theme.track
                 }
-                .frame(width: Self.artworkSize, height: Self.artworkSize)
+                .frame(width: MenuListView.artworkSize, height: MenuListView.artworkSize)
                 .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
             }
             VStack(alignment: .leading, spacing: 0) {
-                Text(item.title)
-                    .font(item.subtitle == nil ? theme.rowFont : .system(size: 15))
-                    .lineLimit(1)
+                MarqueeTitle(title: item.title, active: selected || hovered,
+                             font: item.subtitle == nil ? theme.rowFont : .system(size: 15))
                 if let subtitle = item.subtitle {
                     Text(subtitle)
                         .font(.system(size: 12))
@@ -136,6 +145,7 @@ struct MenuListView: View {
         .foregroundStyle(selected ? theme.selectionText : theme.primary)
         .background(selected ? theme.selectionFill : .clear, in: RoundedRectangle(cornerRadius: theme.selectionCorner, style: .continuous))
         .padding(.vertical, 1)
+        .onHover { hovered = $0 }
     }
 }
 
@@ -158,5 +168,82 @@ private struct ScrollIndicator: View {
                     .offset(y: offset)
             }
         }
+    }
+}
+
+/// Measure the untruncated title separately from its available width. Only focused,
+/// overflowing titles animate; a canceled task resets the title without a lingering loop.
+private struct MarqueeTitle: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.layoutDirection) private var layoutDirection
+    @State private var availableWidth: CGFloat = 0
+    @State private var textWidth: CGFloat = 0
+    @State private var offset: CGFloat = 0
+    let title: String
+    let active: Bool
+    let font: Font
+
+    private struct Configuration: Equatable {
+        let title: String
+        let availableWidth: CGFloat
+        let textWidth: CGFloat
+        let active: Bool
+        let reduceMotion: Bool
+        let layoutDirection: LayoutDirection
+    }
+
+    private var canScroll: Bool {
+        active && !reduceMotion && availableWidth > 0 && textWidth > availableWidth + 1
+    }
+
+    var body: some View {
+        Text(verbatim: title)
+            .font(font)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .opacity(canScroll ? 0 : 1)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
+            .background(alignment: .leading) {
+                Text(verbatim: title)
+                    .font(font)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .hidden()
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { textWidth = $0 }
+                    .accessibilityHidden(true)
+            }
+            .overlay(alignment: .leading) {
+                if canScroll {
+                    Text(verbatim: title)
+                        .font(font)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .offset(x: offset)
+                        .accessibilityHidden(true)
+                }
+            }
+            .clipped()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: title))
+            .task(id: Configuration(title: title, availableWidth: availableWidth, textWidth: textWidth,
+                                    active: active, reduceMotion: reduceMotion, layoutDirection: layoutDirection)) {
+                var transaction = Transaction(animation: nil)
+                transaction.disablesAnimations = true
+                withTransaction(transaction) { offset = 0 }
+                guard canScroll else { return }
+                let distance = textWidth - availableWidth
+                let duration = max(Double(distance) / 42, 0.4)
+                do {
+                    try await Task.sleep(for: .seconds(1))
+                    while !Task.isCancelled {
+                        withAnimation(.linear(duration: duration)) {
+                            offset = layoutDirection == .rightToLeft ? distance : -distance
+                        }
+                        try await Task.sleep(for: .seconds(duration + 1.5))
+                        withTransaction(transaction) { offset = 0 }
+                        try await Task.sleep(for: .seconds(1))
+                    }
+                } catch {
+                    // Selection, title, geometry, or accessibility changes cancel this task.
+                }
+            }
     }
 }
