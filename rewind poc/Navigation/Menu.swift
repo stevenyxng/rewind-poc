@@ -468,8 +468,8 @@ nonisolated enum MenuBuilder {
 
     private static func appleMusicSongRows(_ tracks: [Track]) -> [MenuItem] {
         tracks.enumerated().map { i, t in
-            MenuItem(id: t.id, title: t.title, detail: duration(t.duration), action: .play(tracks, index: i),
-                     subtitle: t.artist, artworkURL: t.artworkURL)
+            MenuItem(id: t.id, title: t.title, detail: t.artist, action: .play(tracks, index: i),
+                     subtitle: duration(t.duration), artworkURL: t.artworkURL)
         }
     }
 
@@ -507,7 +507,7 @@ nonisolated enum MenuBuilder {
 
     private static func spotifySongRows(_ songs: [SpotifyLibrarySong]) -> [MenuItem] {
         songs.map {
-            MenuItem(id: $0.uri, title: $0.name, detail: $0.canPlay ? nil : "Unavailable",
+            MenuItem(id: $0.uri, title: $0.name, detail: $0.canPlay ? $0.artists.map(\.name).joined(separator: ", ") : "Unavailable",
                      action: $0.canPlay ? .playSpotify($0.uri) : .none)
         }
     }
@@ -530,7 +530,9 @@ nonisolated enum MenuBuilder {
     }
 
     private static func songRows(_ tracks: [Track]) -> [MenuItem] {
-        tracks.enumerated().map { i, t in MenuItem(id: t.id, title: t.title, action: .play(tracks, index: i)) }
+        tracks.enumerated().map { i, t in
+            MenuItem(id: t.id, title: t.title, detail: t.artist, action: .play(tracks, index: i))
+        }
     }
 
     private static func loading(_ text: String) -> MenuItem {
