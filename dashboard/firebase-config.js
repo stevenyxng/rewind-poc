@@ -2,7 +2,7 @@
 // public identifiers, not secrets; access is enforced by firestore.rules.
 export const firebaseConfig = {
   apiKey: "AIzaSyC6YR-4zq5k9csHclywEBxtzqpWb5k2egk",
-  authDomain: "rewind-poc-b917b.firebaseapp.com",
+  authDomain: "rewind-poc-b917b.web.app",
   projectId: "rewind-poc-b917b",
   storageBucket: "rewind-poc-b917b.firebasestorage.app",
   messagingSenderId: "655832262703",
