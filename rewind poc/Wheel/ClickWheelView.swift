@@ -18,6 +18,8 @@ enum WheelConfig {
 /// The on-screen click wheel. Reports raw `WheelEvent`s; it has no knowledge of menus or playback.
 struct ClickWheelView: View {
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @GestureState private var isTouching = false
     var onEvent: (WheelEvent) -> Void
 
     @State private var active = false
@@ -25,6 +27,8 @@ struct ClickWheelView: View {
     @State private var startPoint: CGPoint = .zero
     @State private var lastAngle: Double = 0
     @State private var totalRotation: Double = 0
+    @State private var arcAngle: Double = 0
+    @State private var arcDirection: Double = 1
     @State private var spinning = false
     @State private var holding = false
     @State private var tracker = WheelTracker()
@@ -43,10 +47,23 @@ struct ClickWheelView: View {
                 Circle()
                     .fill(theme.wheelRing)
                     .overlay {
+                        ringSection(center: center, inner: inner, outer: outer)
+                            .fill(theme.wheelLabelPressed.opacity(0.16))
+                            .opacity(pressedZone == nil || pressedZone == .center ? 0 : 1)
+                            .animation(reduceMotion ? nil : .easeOut(duration: 0.10), value: pressedZone)
+                            .allowsHitTesting(false)
+                    }
+                    .overlay {
                         if let bezel = theme.screenBezel {
                             Circle().strokeBorder(bezel, lineWidth: 10)
                             Circle().inset(by: 1).stroke(.black.opacity(0.35), lineWidth: 1)
                         }
+                    }
+                    .overlay {
+                        WheelRotationFeedback(
+                            center: center, radius: max(outer - 16, inner + 6),
+                            angle: arcAngle, direction: arcDirection,
+                            isVisible: active && spinning && !holding)
                     }
                     .shadow(color: .black.opacity(theme.wheelShadow == .soft ? 0.25 : theme.wheelShadow == .hard ? 1 : 0),
                             radius: theme.wheelShadow == .hard ? 0 : 10,
@@ -61,6 +78,7 @@ struct ClickWheelView: View {
                     }
                     .overlay(Circle().strokeBorder(theme.wheelStroke, lineWidth: 1))
                     .frame(width: inner * 2, height: inner * 2)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.10), value: pressed(.center))
 
                 Text("MENU")
                     .font(.system(size: 14, weight: .semibold))
@@ -79,11 +97,16 @@ struct ClickWheelView: View {
                 .offset(x: (geo.size.width - size) / 2, y: (geo.size.height - size) / 2))
             .gesture(
                 DragGesture(minimumDistance: 0, coordinateSpace: .local)
+                    .updating($isTouching) { _, touching, _ in touching = true }
                     .onChanged { changed($0.location, center: center, inner: inner, outer: outer) }
                     .onEnded { ended($0.location) }
             )
         }
         .aspectRatio(1, contentMode: .fit)
+        .onChange(of: isTouching) { _, touching in
+            if !touching && active { cancelTouch() }
+        }
+        .onDisappear { cancelTouch() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Click wheel")
         .accessibilityAdjustableAction { direction in
@@ -97,6 +120,37 @@ struct ClickWheelView: View {
     }
 
     // MARK: Drawing
+
+    private var pressedZone: WheelZone? {
+        active && !spinning ? startZone : nil
+    }
+
+    /// These arcs match the four hit-test quadrants and leave the center disc untouched.
+    private func ringSection(center: CGPoint, inner: CGFloat, outer: CGFloat) -> Path {
+        let angle: Double = switch startZone {
+        case .menu: -90
+        case .next: 0
+        case .playPause: 90
+        case .previous: 180
+        case .center, .outside: 0
+        }
+        var path = Path()
+        path.addArc(center: center, radius: outer, startAngle: .degrees(angle - 45),
+                    endAngle: .degrees(angle + 45), clockwise: false)
+        path.addArc(center: center, radius: inner, startAngle: .degrees(angle + 45),
+                    endAngle: .degrees(angle - 45), clockwise: true)
+        path.closeSubpath()
+        return path
+    }
+
+    private func cancelTouch() {
+        if holding, let button = button(for: startZone) { onEvent(.holdEnded(button)) }
+        active = false
+        spinning = false
+        holding = false
+        holdTask?.cancel()
+        holdTask = nil
+    }
 
     private func pressed(_ zone: WheelZone) -> Bool {
         active && !spinning && startZone == zone
@@ -167,6 +221,11 @@ struct ClickWheelView: View {
             ticks = tracker.add(totalRotation)    // the slop counts toward the first detent
         }
 
+        // Follow the finger directly rather than interpolating wrapped angles.
+        // Keeping the last displayed angle after release lets the arc fade in place.
+        arcAngle = a
+        if abs(delta) > 0.002 { arcDirection = delta > 0 ? 1 : -1 }
+
         let now = ProcessInfo.processInfo.systemUptime
         for tick in ticks {
             rateMeter.record(at: now)
@@ -201,5 +260,37 @@ struct ClickWheelView: View {
             holding = true
             onEvent(.holdBegan(button))
         }
+    }
+}
+
+/// A short trail ends at the finger's angle and reverses with its direction.
+/// Position is gesture driven; only visibility is animated, avoiding lag or a
+/// backwards sweep when atan2 crosses from pi to -pi.
+private struct WheelRotationFeedback: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let center: CGPoint
+    let radius: CGFloat
+    let angle: Double
+    let direction: Double
+    let isVisible: Bool
+
+    var body: some View {
+        Path { path in
+            if reduceMotion {
+                path.addEllipse(in: CGRect(x: center.x - radius, y: center.y - radius,
+                                           width: radius * 2, height: radius * 2))
+            } else {
+                path.addArc(center: center, radius: radius,
+                            startAngle: .radians(angle - direction * .pi / 4),
+                            endAngle: .radians(angle), clockwise: direction < 0)
+            }
+        }
+        .stroke(theme.wheelLabelPressed.opacity(reduceMotion ? 0.3 : 0.65),
+                style: StrokeStyle(lineWidth: 4, lineCap: .round))
+        .opacity(isVisible ? 1 : 0)
+        .animation(.easeOut(duration: 0.16), value: isVisible)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

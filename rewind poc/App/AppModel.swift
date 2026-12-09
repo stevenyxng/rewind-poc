@@ -16,6 +16,7 @@ final class AppModel {
 
     /// Playhead while scrubbing (the player's own time lags behind seeks); nil once the wheel settles.
     private(set) var scrubPosition: Double?
+    private(set) var seekingDirection: TickDirection?
     /// Transient status line ("Imported 3 songs").
     private(set) var message: String?
     private(set) var isPreparingShuffle = false
@@ -174,8 +175,8 @@ final class AppModel {
                     hasNowPlaying: hasNowPlaying,
                     clickSound: settings.clickSound,
                     haptics: settings.haptics,
-                    shuffle: settings.shuffle,
-                    repeatMode: settings.repeatMode,
+                    shuffle: usesSpotifyPlayback && listeningQueue == nil ? spotifyManager.isShuffling : settings.shuffle,
+                    repeatMode: usesSpotifyPlayback && listeningQueue == nil ? spotifyManager.repeatMode : settings.repeatMode,
                     appearance: settings.appearance,
                     theme: settings.theme,
                     version: Self.version)
@@ -201,6 +202,7 @@ final class AppModel {
         case .press(let button):
             press(button)
         case .holdBegan(let button):
+            seekingDirection = hasNowPlaying ? (button == .next ? .forward : .backward) : nil
             buttonClick(button)
             if usesSpotifyPlayback {
                 spotifyManager.beginFastSeek(forward: button == .next)
@@ -208,6 +210,7 @@ final class AppModel {
                 player.beginFastSeek(forward: button == .next)
             }
         case .holdEnded:
+            seekingDirection = nil
             spotifyManager.endFastSeek()
             player.endFastSeek()
         }
@@ -264,6 +267,7 @@ final class AppModel {
     }
 
     private func press(_ button: WheelButton) {
+        seekingDirection = nil
         if button != .center { buttonClick(button) }
         switch button {
         case .menu:
